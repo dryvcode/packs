@@ -17,6 +17,9 @@ plugins:
   - name: jinja
     extensions: [.j2]
 
+needs:
+  schema.entity.types: { required: false }
+
 selections:
   enums:
     subject: property.enum
@@ -55,156 +58,162 @@ selections:
 # Every declaration lives under its IR group, in a folder for its kind (enum/, type/, interface/), so groups may reuse a short name.
 templates:
   enum:
-    $ref: '#/selections/enums'
+    $ref: "#/selections/enums"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
   primitive:
-    $ref: '#/selections/primitives'
+    $ref: "#/selections/primitives"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
   temporal:
-    $ref: '#/selections/temporals'
+    $ref: "#/selections/temporals"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
   literal:
-    $ref: '#/selections/literals'
+    $ref: "#/selections/literals"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
   composite:
-    $ref: '#/selections/composites'
+    $ref: "#/selections/composites"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
     imports:
-      - $ref: '#/templates/enum'
-      - $ref: '#/templates/primitive'
-      - $ref: '#/templates/temporal'
-      - $ref: '#/templates/literal'
-      - $ref: '#/templates/composite'
-      - $ref: '#/templates/union'
-      - $ref: '#/templates/record'
-      - $ref: '#/templates/tuple'
-      - $ref: '#/templates/generic'
-      - $ref: '#/templates/schema'
+      - $ref: "#/templates/enum"
+      - $ref: "#/templates/primitive"
+      - $ref: "#/templates/temporal"
+      - $ref: "#/templates/literal"
+      - $ref: "#/templates/composite"
+      - $ref: "#/templates/union"
+      - $ref: "#/templates/record"
+      - $ref: "#/templates/tuple"
+      - $ref: "#/templates/generic"
+      - $ref: "#/templates/schema"
+      - $ref: "#/needs/schema.entity.types"
   union:
-    $ref: '#/selections/unions'
+    $ref: "#/selections/unions"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
     imports:
-      - $ref: '#/templates/enum'
-      - $ref: '#/templates/primitive'
-      - $ref: '#/templates/temporal'
-      - $ref: '#/templates/literal'
-      - $ref: '#/templates/composite'
-      - $ref: '#/templates/union'
-      - $ref: '#/templates/record'
-      - $ref: '#/templates/tuple'
-      - $ref: '#/templates/generic'
-      - $ref: '#/templates/schema'
+      - $ref: "#/templates/enum"
+      - $ref: "#/templates/primitive"
+      - $ref: "#/templates/temporal"
+      - $ref: "#/templates/literal"
+      - $ref: "#/templates/composite"
+      - $ref: "#/templates/union"
+      - $ref: "#/templates/record"
+      - $ref: "#/templates/tuple"
+      - $ref: "#/templates/generic"
+      - $ref: "#/templates/schema"
+      - $ref: "#/needs/schema.entity.types"
   record:
-    $ref: '#/selections/records'
+    $ref: "#/selections/records"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
     imports:
-      - $ref: '#/templates/enum'
-      - $ref: '#/templates/primitive'
-      - $ref: '#/templates/temporal'
-      - $ref: '#/templates/literal'
-      - $ref: '#/templates/composite'
-      - $ref: '#/templates/union'
-      - $ref: '#/templates/record'
-      - $ref: '#/templates/tuple'
-      - $ref: '#/templates/generic'
-      - $ref: '#/templates/schema'
+      - $ref: "#/templates/enum"
+      - $ref: "#/templates/primitive"
+      - $ref: "#/templates/temporal"
+      - $ref: "#/templates/literal"
+      - $ref: "#/templates/composite"
+      - $ref: "#/templates/union"
+      - $ref: "#/templates/record"
+      - $ref: "#/templates/tuple"
+      - $ref: "#/templates/generic"
+      - $ref: "#/templates/schema"
+      - $ref: "#/needs/schema.entity.types"
   tuple:
-    $ref: '#/selections/tuples'
+    $ref: "#/selections/tuples"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
     imports:
-      - $ref: '#/templates/enum'
-      - $ref: '#/templates/primitive'
-      - $ref: '#/templates/temporal'
-      - $ref: '#/templates/literal'
-      - $ref: '#/templates/composite'
-      - $ref: '#/templates/union'
-      - $ref: '#/templates/record'
-      - $ref: '#/templates/tuple'
-      - $ref: '#/templates/generic'
-      - $ref: '#/templates/schema'
+      - $ref: "#/templates/enum"
+      - $ref: "#/templates/primitive"
+      - $ref: "#/templates/temporal"
+      - $ref: "#/templates/literal"
+      - $ref: "#/templates/composite"
+      - $ref: "#/templates/union"
+      - $ref: "#/templates/record"
+      - $ref: "#/templates/tuple"
+      - $ref: "#/templates/generic"
+      - $ref: "#/templates/schema"
+      - $ref: "#/needs/schema.entity.types"
   generic:
-    $ref: '#/selections/generics'
+    $ref: "#/selections/generics"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
     imports:
-      - $ref: '#/templates/enum'
-      - $ref: '#/templates/primitive'
-      - $ref: '#/templates/temporal'
-      - $ref: '#/templates/literal'
-      - $ref: '#/templates/composite'
-      - $ref: '#/templates/union'
-      - $ref: '#/templates/record'
-      - $ref: '#/templates/tuple'
-      - $ref: '#/templates/generic'
-      - $ref: '#/templates/schema'
+      - $ref: "#/templates/enum"
+      - $ref: "#/templates/primitive"
+      - $ref: "#/templates/temporal"
+      - $ref: "#/templates/literal"
+      - $ref: "#/templates/composite"
+      - $ref: "#/templates/union"
+      - $ref: "#/templates/record"
+      - $ref: "#/templates/tuple"
+      - $ref: "#/templates/generic"
+      - $ref: "#/templates/schema"
+      - $ref: "#/needs/schema.entity.types"
   schema:
-    $ref: '#/selections/schemas'
+    $ref: "#/selections/schemas"
     output:
       name: $(subject.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(subject.name.pascal)
     imports:
-      - $ref: '#/templates/enum'
-      - $ref: '#/templates/primitive'
-      - $ref: '#/templates/temporal'
-      - $ref: '#/templates/literal'
-      - $ref: '#/templates/composite'
-      - $ref: '#/templates/union'
-      - $ref: '#/templates/record'
-      - $ref: '#/templates/tuple'
-      - $ref: '#/templates/generic'
-      - $ref: '#/templates/schema'
+      - $ref: "#/templates/enum"
+      - $ref: "#/templates/primitive"
+      - $ref: "#/templates/temporal"
+      - $ref: "#/templates/literal"
+      - $ref: "#/templates/composite"
+      - $ref: "#/templates/union"
+      - $ref: "#/templates/record"
+      - $ref: "#/templates/tuple"
+      - $ref: "#/templates/generic"
+      - $ref: "#/templates/schema"
+      - $ref: "#/needs/schema.entity.types"
 
 provides:
   property.enum.types:
-    $ref: '#/templates/enum'
+    $ref: "#/templates/enum"
   property.types:
-    - $ref: '#/templates/primitive'
-    - $ref: '#/templates/temporal'
-    - $ref: '#/templates/literal'
-    - $ref: '#/templates/composite'
-    - $ref: '#/templates/union'
-    - $ref: '#/templates/record'
-    - $ref: '#/templates/tuple'
-    - $ref: '#/templates/generic'
+    - $ref: "#/templates/primitive"
+    - $ref: "#/templates/temporal"
+    - $ref: "#/templates/literal"
+    - $ref: "#/templates/composite"
+    - $ref: "#/templates/union"
+    - $ref: "#/templates/record"
+    - $ref: "#/templates/tuple"
+    - $ref: "#/templates/generic"
   schema.types:
-    $ref: '#/templates/schema'
+    $ref: "#/templates/schema"
 
 # shared:js-package-manager:start
 choose:
@@ -221,9 +230,40 @@ actions:
     stage: files
     extensions: [.ts]
     commands:
-      - run: [(pnpm|yarn), dlx, prettier@3.9.9, --ignore-path, .prettier-none, --write, $(files)]
-      - run: [npm, exec, --yes, --package, prettier@3.9.9, --, prettier, --ignore-path, .prettier-none, --write, $(files)]
-      - run: [bun, x, prettier@3.9.9, --ignore-path, .prettier-none, --write, $(files)]
+      - run:
+          [
+            (pnpm|yarn),
+            dlx,
+            prettier@3.9.9,
+            --ignore-path,
+            .prettier-none,
+            --write,
+            $(files),
+          ]
+      - run:
+          [
+            npm,
+            exec,
+            --yes,
+            --package,
+            prettier@3.9.9,
+            --,
+            prettier,
+            --ignore-path,
+            .prettier-none,
+            --write,
+            $(files),
+          ]
+      - run:
+          [
+            bun,
+            x,
+            prettier@3.9.9,
+            --ignore-path,
+            .prettier-none,
+            --write,
+            $(files),
+          ]
   install:
     stage: final
     dependencies:

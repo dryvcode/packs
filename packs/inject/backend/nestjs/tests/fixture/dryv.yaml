@@ -7,98 +7,252 @@ sources:
   packs:
     local:
       path: packs
-    # Test-only stand-in for a project's implementation and use-case scaffolds.
     fixture:
       path: fixture-packs
 destinations:
   types:
     path: out/types
-    imports: { path: out, prefix: "#/" }
-    choose: { js.package_manager: bun }
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
   dtos:
     path: out/dtos
-    imports: { path: out, prefix: "#/" }
-    choose: { js.package_manager: bun }
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
   entities:
     path: out/entities
-    imports: { path: out, prefix: "#/" }
-    choose: { js.package_manager: bun }
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
   zod:
     path: out/zod
-    imports: { path: out, prefix: "#/" }
-    choose: { js.package_manager: bun }
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
   implementation:
     path: out/implementation
-    imports: { path: out, prefix: "#/" }
-  # No alias here, so the server's own static imports exercise the relative fallback.
+    imports:
+      path: out
+      prefix: "#/"
   server:
     path: out/server
-    choose: { js.package_manager: bun }
+    choose:
+      js.package_manager: bun
   app:
     path: out/app
-    imports: { path: out, prefix: "#/" }
-    choose: { js.package_manager: bun }
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
   server_zod:
     path: out/server-zod
-    imports: { path: out, prefix: "#/" }
-    choose: { js.package_manager: bun }
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
   app_zod:
     path: out/app-zod
-    imports: { path: out, prefix: "#/" }
-    choose: { js.package_manager: bun }
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
+  dto_tests:
+    path: out/dto_tests
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
+  entity_tests:
+    path: out/entity_tests
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
+  zod_tests:
+    path: out/zod_tests
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
+  server_tests:
+    path: out/server_tests
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
+  app_tests:
+    path: out/app_tests
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
+  server_zod_tests:
+    path: out/server_zod_tests
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
+  app_zod_tests:
+    path: out/app_zod_tests
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
+  package:
+    path: out/package
+    imports:
+      path: out
+      prefix: "#/"
+    choose:
+      js.package_manager: bun
+  package_zod:
+    path: out/package-zod
+    choose:
+      js.package_manager: bun
+  entity_types:
+    path: out/entity-types
+    imports:
+      path: out
+      prefix: "#/"
 authoring:
   source:
     $ref: "#/sources/authoring/main"
 packs:
   types:
-    source: { $ref: "#/sources/packs/local", path: inject/types/typescript }
+    source:
+      $ref: "#/sources/packs/local"
+      path: inject/types/typescript
     destination:
       $ref: "#/destinations/types"
+    bind:
+      schema.entity.types:
+        $ref: "#/packs/entity_types"
   dtos:
-    source: { $ref: "#/sources/packs/local", path: inject/validation/class-validator }
+    source:
+      $ref: "#/sources/packs/local"
+      path: inject/validation/class-validator
     destination:
       $ref: "#/destinations/dtos"
     bind:
-      property.enum.types: { $ref: "#/packs/types" }
-      property.types: { $ref: "#/packs/types" }
+      property.enum.types:
+        $ref: "#/packs/types"
+      property.types:
+        $ref: "#/packs/types"
+    destinations:
+      test:
+        $ref: "#/destinations/dto_tests"
   entities:
-    source: { $ref: "#/sources/packs/local", path: inject/persistence/typeorm }
+    source:
+      $ref: "#/sources/packs/local"
+      path: inject/persistence/typeorm
     destination:
       $ref: "#/destinations/entities"
     bind:
-      property.enum.types: { $ref: "#/packs/types" }
-      property.types: { $ref: "#/packs/types" }
+      property.enum.types:
+        $ref: "#/packs/types"
+      property.types:
+        $ref: "#/packs/types"
+    destinations:
+      test:
+        $ref: "#/destinations/entity_tests"
   zod:
-    source: { $ref: "#/sources/packs/local", path: inject/validation/zod }
+    source:
+      $ref: "#/sources/packs/local"
+      path: inject/validation/zod
     destination:
       $ref: "#/destinations/zod"
   implementation:
-    source: { $ref: "#/sources/packs/fixture", path: implementation }
-    # A pack-specific alias overrides the destination's #/.
-    imports: { path: out, prefix: "@gen/" }
+    source:
+      $ref: "#/sources/packs/fixture"
+      path: implementation
+    imports:
+      path: out
+      prefix: "@gen/"
     destination:
       $ref: "#/destinations/implementation"
   server:
-    source: { $ref: "#/sources/packs/local", path: inject/backend/nestjs }
+    source:
+      $ref: "#/sources/packs/local"
+      path: inject/backend/nestjs
     destination:
       $ref: "#/destinations/server"
     destinations:
-      app: { $ref: "#/destinations/app" }
+      app:
+        $ref: "#/destinations/app"
+      test:
+        $ref: "#/destinations/server_tests"
+      test-app:
+        $ref: "#/destinations/app_tests"
+      package:
+        $ref: "#/destinations/package"
     bind:
-      schema.validation: { $ref: "#/packs/dtos" }
-      schema.persistence: { $ref: "#/packs/entities" }
-      schema.examples: { $ref: "#/packs/dtos" }
-      operation.implementation: { $ref: "#/packs/implementation" }
-      operation.usecase: { $ref: "#/packs/implementation" }
-      module.provider: { $ref: "#/packs/implementation" }
+      schema.validation:
+        $ref: "#/packs/dtos"
+      schema.persistence:
+        $ref: "#/packs/entities"
+      schema.examples:
+        $ref: "#/packs/dtos"
+      operation.implementation:
+        $ref: "#/packs/implementation"
+      operation.usecase:
+        $ref: "#/packs/implementation"
+      module.provider:
+        $ref: "#/packs/implementation"
   server-zod:
-    source: { $ref: "#/sources/packs/local", path: inject/backend/nestjs }
+    source:
+      $ref: "#/sources/packs/local"
+      path: inject/backend/nestjs
     destination:
       $ref: "#/destinations/server_zod"
     destinations:
-      app: { $ref: "#/destinations/app_zod" }
+      app:
+        $ref: "#/destinations/app_zod"
+      test:
+        $ref: "#/destinations/server_zod_tests"
+      test-app:
+        $ref: "#/destinations/app_zod_tests"
+      package:
+        $ref: "#/destinations/package_zod"
     bind:
-      schema.validation: { $ref: "#/packs/zod" }
-      operation.implementation: { $ref: "#/packs/implementation" }
-      operation.usecase: { $ref: "#/packs/implementation" }
-      module.provider: { $ref: "#/packs/implementation" }
+      schema.validation:
+        $ref: "#/packs/zod"
+      operation.implementation:
+        $ref: "#/packs/implementation"
+      operation.usecase:
+        $ref: "#/packs/implementation"
+      module.provider:
+        $ref: "#/packs/implementation"
+  entity_types:
+    source:
+      $ref: "#/sources/packs/fixture"
+      path: entity-types
+    destination:
+      $ref: "#/destinations/entity_types"
+applications:
+  admin:
+    authoring:
+      $ref: "#/sources/authoring/main"
+    application:
+      $ref: "#/applications/AdminConsole"
+    packs:
+      - $ref: "#/packs/server"
+      - $ref: "#/packs/server-zod"

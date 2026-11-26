@@ -31,6 +31,10 @@ needs:
   schema.examples: { required: false }
 
 selections:
+  routes:
+    subject: operation
+    filter: { all: { facet: http } }
+    scope: each
   features:
     subject: operation
     filter:
@@ -48,9 +52,15 @@ selections:
     scope: all
 
 templates:
+  route:
+    $ref: "#/selections/routes"
+    output:
+      name: $(subject.name.kebab)
+      path: [$(group.name.kebab), features, $(feature.name.kebab)]
+      symbol: $(subject.name.pascal)Route
   # NestJS feature layout: <group>/features/<feature>/<feature>.{module,controller,service}.ts
   feature:
-    $ref: '#/selections/features'
+    $ref: "#/selections/features"
     output:
       name: $(feature.name.kebab)
       path:
@@ -59,17 +69,17 @@ templates:
         - $(feature.name.kebab)
       symbol: $(group.name.pascal)$(feature.name.pascal)Module
     imports:
-      - $ref: '#/needs/schema.validation'
+      - $ref: "#/needs/schema.validation"
       # Entities behind the feature's payloads (for example a response's read projection),
       # so the module registers every entity its implementation can use.
-      - $ref: '#/needs/schema.persistence'
+      - $ref: "#/needs/schema.persistence"
         transitive: true
-      - $ref: '#/needs/operation.implementation'
-      - $ref: '#/needs/operation.usecase'
-      - $ref: '#/needs/module.provider'
+      - $ref: "#/needs/operation.implementation"
+      - $ref: "#/needs/operation.usecase"
+      - $ref: "#/needs/module.provider"
 
   feature-controller:
-    $ref: '#/selections/features'
+    $ref: "#/selections/features"
     output:
       name: $(feature.name.kebab)
       path:
@@ -78,10 +88,10 @@ templates:
         - $(feature.name.kebab)
       symbol: $(group.name.pascal)$(feature.name.pascal)Controller
     imports:
-      - $ref: '#/needs/schema.validation'
+      - $ref: "#/needs/schema.validation"
 
   feature-service:
-    $ref: '#/selections/features'
+    $ref: "#/selections/features"
     output:
       name: $(feature.name.kebab)
       path:
@@ -90,46 +100,46 @@ templates:
         - $(feature.name.kebab)
       symbol: $(group.name.pascal)$(feature.name.pascal)Service
     imports:
-      - $ref: '#/needs/schema.validation'
-      - $ref: '#/needs/operation.usecase'
+      - $ref: "#/needs/schema.validation"
+      - $ref: "#/needs/operation.usecase"
 
   # <group>/<group>.module.ts imports the group's feature modules.
   group-module:
-    $ref: '#/selections/groups'
+    $ref: "#/selections/groups"
     output:
       name: $(group.name.kebab)
       path:
         - $(group.name.kebab)
       symbol: $(group.name.pascal)Module
     imports:
-      - $ref: '#/templates/feature'
+      - $ref: "#/templates/feature"
         members: true
 
   # app.module.ts imports every group module; it is written to the `app` output slot.
   app-module:
-    $ref: '#/selections/application'
+    $ref: "#/selections/application"
     output:
       destination: app
       symbol: AppModule
     imports:
-      - $ref: '#/templates/group-module'
+      - $ref: "#/templates/group-module"
         members: true
-      - $ref: '#/templates/http-options'
+      - $ref: "#/templates/http-options"
         members: true
-      - $ref: '#/needs/schema.validation'
-      - $ref: '#/needs/schema.persistence'
+      - $ref: "#/needs/schema.validation"
+      - $ref: "#/needs/schema.persistence"
         transitive: true
 
   # server/http.options.ts: the global validation options, shared by AppModule and the specs.
   http-options:
-    $ref: '#/selections/application'
+    $ref: "#/selections/application"
     output:
       destination: app
       symbol: httpOptions
 
   # <feature>.controller.e2e.spec.ts (Vitest): routing, binding, validation and status codes.
   feature-e2e:
-    $ref: '#/selections/features'
+    $ref: "#/selections/features"
     output:
       destination: test
       name: $(feature.name.kebab)
@@ -138,26 +148,26 @@ templates:
         - features
         - $(feature.name.kebab)
     imports:
-      - $ref: '#/templates/feature'
+      - $ref: "#/templates/feature"
         members: true
-      - $ref: '#/templates/feature-service'
+      - $ref: "#/templates/feature-service"
         members: true
-      - $ref: '#/templates/http-options'
+      - $ref: "#/templates/http-options"
         members: true
-      - $ref: '#/needs/schema.examples'
+      - $ref: "#/needs/schema.examples"
 
   # app.e2e.spec.ts (Vitest): the assembled AppModule serves every contract route.
   app-e2e:
-    $ref: '#/selections/application'
+    $ref: "#/selections/application"
     output:
       destination: test-app
     imports:
-      - $ref: '#/templates/app-module'
+      - $ref: "#/templates/app-module"
         members: true
-      - $ref: '#/templates/database'
+      - $ref: "#/templates/database"
         members: true
-      - $ref: '#/needs/schema.validation'
-      - $ref: '#/needs/schema.persistence'
+      - $ref: "#/needs/schema.validation"
+      - $ref: "#/needs/schema.persistence"
         transitive: true
 
   # vitest.config.ts: scaffolded once, then owned by the project.
@@ -173,7 +183,7 @@ templates:
 
 provides:
   operation.server:
-    $ref: '#/templates/feature'
+    $ref: "#/templates/feature"
 
 # shared:js-package-manager:start
 choose:
@@ -182,12 +192,12 @@ choose:
 
 dependencies:
   runtime:
-    '@nestjs/common': ^12.4.0
+    "@nestjs/common": ^12.4.0
     class-transformer: ^0.5
     class-validator: ^0.14
-    '@nestjs/core': ^12.4.0
-    '@nestjs/platform-express': ^12.4.0
-    '@nestjs/typeorm': ^12.0.2
+    "@nestjs/core": ^12.4.0
+    "@nestjs/platform-express": ^12.4.0
+    "@nestjs/typeorm": ^12.0.2
     reflect-metadata: ^0.2
     rxjs: ^7
   dev:
@@ -204,9 +214,40 @@ actions:
     stage: files
     extensions: [.ts]
     commands:
-      - run: [(pnpm|yarn), dlx, prettier@3.9.9, --ignore-path, .prettier-none, --write, $(files)]
-      - run: [npm, exec, --yes, --package, prettier@3.9.9, --, prettier, --ignore-path, .prettier-none, --write, $(files)]
-      - run: [bun, x, prettier@3.9.9, --ignore-path, .prettier-none, --write, $(files)]
+      - run:
+          [
+            (pnpm|yarn),
+            dlx,
+            prettier@3.9.9,
+            --ignore-path,
+            .prettier-none,
+            --write,
+            $(files),
+          ]
+      - run:
+          [
+            npm,
+            exec,
+            --yes,
+            --package,
+            prettier@3.9.9,
+            --,
+            prettier,
+            --ignore-path,
+            .prettier-none,
+            --write,
+            $(files),
+          ]
+      - run:
+          [
+            bun,
+            x,
+            prettier@3.9.9,
+            --ignore-path,
+            .prettier-none,
+            --write,
+            $(files),
+          ]
   install:
     stage: final
     dependencies:

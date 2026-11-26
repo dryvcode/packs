@@ -25,6 +25,7 @@
   {%- endif -%}
 {%- elif value.is.property and value.is.primitive -%}{{ value.property.primitive.type }}
 {%- elif value.is.property and value.is.enum -%}string
+{%- elif value.is.temporal -%}string
 {%- else -%}unknown
 {%- endif -%}
 {%- endmacro -%}
@@ -46,7 +47,7 @@
 {%- if operation.input %}input: {{ input_type(operation) }}{% endif -%}
 {%- endmacro -%}
 {%- macro result(operation) -%}
-Promise<{% if operation.output %}{{ ts_type(operation.output.value) }}{% else %}void{% endif %}>
+Promise<{% if operation.output %}{{ ts_type(operation.output.value) }}{% if operation.output.array is not none %}[]{% endif %}{% else %}void{% endif %}>
 {%- endmacro -%}
 {%- macro scalar_pipe(value) -%}
 {%- if value.is.integer -%}, ParseIntPipe

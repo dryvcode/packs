@@ -9,23 +9,13 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": [
-      "bun"
-    ],
+    "types": ["bun"],
     "paths": {
-      "#/*": [
-        "./out/*"
-      ],
-      "@/*": [
-        "./out/*"
-      ],
-      "@gen/*": [
-        "./out/*"
-      ]
+      "#/*": ["./out/*"],
+      "@/*": ["./out/*"],
+      "@gen/*": ["./out/*"],
+      "#root/*": ["./*"]
     }
   },
-  "include": [
-    "out/**/*.ts",
-    "server.test.ts"
-  ]
+  "include": ["out/**/*.ts", "server.test.ts"]
 }

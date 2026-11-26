@@ -1,17 +1,18 @@
 import "reflect-metadata";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { Global, type INestApplication, Module, ValidationPipe } from "@nestjs/common";
+import {
+  Global,
+  type INestApplication,
+  Module,
+  ValidationPipe,
+} from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { getDataSourceToken } from "@nestjs/typeorm";
 
-import {
-  CoreUserManagementController as ClassValidatorController,
-  CoreUserManagementService as ClassValidatorService,
-} from "./out/server/index.ts";
-import {
-  CoreUserManagementModule as ZodModule,
-  CoreUserManagementService as ZodService,
-} from "./out/server-zod/index.ts";
+import { CoreUserManagementController as ClassValidatorController } from "./out/server/core/features/user-management/user-management.controller.ts";
+import { CoreUserManagementService as ClassValidatorService } from "./out/server/core/features/user-management/user-management.service.ts";
+import { CoreUserManagementModule as ZodModule } from "./out/server-zod/core/features/user-management/user-management.module.ts";
+import { CoreUserManagementService as ZodService } from "./out/server-zod/core/features/user-management/user-management.service.ts";
 import { AppModule } from "./out/app/app.module.ts";
 import { DatabaseModule } from "./out/app/database/database.module.ts";
 
@@ -21,7 +22,11 @@ import { DatabaseModule } from "./out/app/database/database.module.ts";
   providers: [
     {
       provide: getDataSourceToken(),
-      useValue: { options: { type: "postgres" }, entityMetadatas: [], getRepository: () => ({}) },
+      useValue: {
+        options: { type: "postgres" },
+        entityMetadatas: [],
+        getRepository: () => ({}),
+      },
     },
   ],
   exports: [getDataSourceToken()],
@@ -44,9 +49,12 @@ type SearchUsersInput = {
 };
 
 function searchResult(input: SearchUsersInput) {
-  if (input.status !== "active") throw new Error(`status = ${input.status}, want active`);
-  if (input.limit !== 25) throw new Error(`limit = ${String(input.limit)}, want 25`);
-  if (input.traceId !== created.id) throw new Error(`traceId = ${input.traceId}, want ${created.id}`);
+  if (input.status !== "active")
+    throw new Error(`status = ${input.status}, want active`);
+  if (input.limit !== 25)
+    throw new Error(`limit = ${String(input.limit)}, want 25`);
+  if (input.traceId !== created.id)
+    throw new Error(`traceId = ${input.traceId}, want ${created.id}`);
   if (input.session !== "session-1") {
     throw new Error(`session = ${input.session}, want session-1`);
   }
@@ -109,17 +117,26 @@ describe("generated NestJS server over class-validator", () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [ClassValidatorController],
-      providers: [{ provide: ClassValidatorService, useClass: InMemoryClassValidatorUsers }],
+      providers: [
+        {
+          provide: ClassValidatorService,
+          useClass: InMemoryClassValidatorUsers,
+        },
+      ],
     }).compile();
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+    );
     base = (await start(app)).replace("[::1]", "localhost");
   });
   afterAll(() => app.close());
 
   test("accepts a valid body and rejects an invalid one", async () => {
     expect(await post(base, validRequest)).toBe(201);
-    expect(await post(base, { ...validRequest, externalCustomerId: "nope" })).toBe(400);
+    expect(
+      await post(base, { ...validRequest, externalCustomerId: "nope" }),
+    ).toBe(400);
     expect(await post(base, { ...validRequest, id: created.id })).toBe(400);
   });
 
@@ -130,12 +147,15 @@ describe("generated NestJS server over class-validator", () => {
   });
 
   test("binds query, header and cookie inputs", async () => {
-    const response = await fetch(`${base}/api/users/search?status=active&limit=25`, {
-      headers: {
-        "X-Trace-Id": created.id,
-        Cookie: "session=session-1",
+    const response = await fetch(
+      `${base}/api/users/search?status=active&limit=25`,
+      {
+        headers: {
+          "X-Trace-Id": created.id,
+          Cookie: "session=session-1",
+        },
       },
-    });
+    );
     expect(response.status).toBe(200);
     expect((await response.json()).displayName).toBe("Search");
   });
@@ -177,7 +197,9 @@ describe("generated application assembly", () => {
       .useClass(InMemoryClassValidatorUsers)
       .compile();
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+    );
     base = (await start(app)).replace("[::1]", "localhost");
   });
   afterAll(() => app.close());

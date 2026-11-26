@@ -30,27 +30,32 @@ It generates no DTOs, entities, implementations or use cases. It imports them th
 ```yaml
 packs:
   types: { source: …/inject/types/typescript }
-  dtos: { source: …/class-validator, bind: { property.enum.types: …, property.types: … } }
-  entities: { source: …/typeorm, bind: { property.enum.types: …, property.types: … } }
-  use-cases: { source: …/your-use-cases-pack }          # ServiceImpl per feature + use case per operation
+  dtos:
+    {
+      source: …/class-validator,
+      bind: { property.enum.types: …, property.types: … },
+    }
+  entities:
+    { source: …/typeorm, bind: { property.enum.types: …, property.types: … } }
+  use-cases: { source: …/your-use-cases-pack } # ServiceImpl per feature + use case per operation
   server:
     source: …/inject/backend/nestjs
-    destination: { $ref: '#/destinations/modules' }     # e.g. src/modules
+    destination: { $ref: "#/destinations/modules" } # e.g. src/modules
     destinations:
-      app: { $ref: '#/destinations/app' }               # e.g. src (app.module.ts, database/)
+      app: { $ref: "#/destinations/app" } # e.g. src (app.module.ts, database/)
     bind:
-      schema.validation: { $ref: '#/packs/dtos' }       # or zod / joi
-      schema.persistence: { $ref: '#/packs/entities' }  # optional
-      operation.implementation: { $ref: '#/packs/use-cases' }
-      operation.usecase: { $ref: '#/packs/use-cases' }
-      module.provider: { $ref: '#/packs/use-cases' }     # optional feature-level provider classes
+      schema.validation: { $ref: "#/packs/dtos" } # or zod / joi
+      schema.persistence: { $ref: "#/packs/entities" } # optional
+      operation.implementation: { $ref: "#/packs/use-cases" }
+      operation.usecase: { $ref: "#/packs/use-cases" }
+      module.provider: { $ref: "#/packs/use-cases" } # optional feature-level provider classes
 ```
 
-| Bound validation pack | Parameters and results | Validation |
-| --- | --- | --- |
-| class-validator | DTO classes | Nest's global `ValidationPipe` |
-| zod | `z.infer<typeof XSchema>` | generated `SchemaValidationPipe(XSchema)` |
-| joi | `Record<string, unknown>` | generated `SchemaValidationPipe(XSchema)` |
+| Bound validation pack | Parameters and results    | Validation                                |
+| --------------------- | ------------------------- | ----------------------------------------- |
+| class-validator       | DTO classes               | Nest's global `ValidationPipe`            |
+| zod                   | `z.infer<typeof XSchema>` | generated `SchemaValidationPipe(XSchema)` |
+| joi                   | `Record<string, unknown>` | generated `SchemaValidationPipe(XSchema)` |
 
 When persistence is bound, the feature module registers the entities its operations use with `TypeOrmModule.forFeature([...])`. The pipe duck-types zod and Joi, so the output compiles with whichever library the project uses.
 
@@ -83,3 +88,7 @@ Vitest specs, regenerated with the contracts:
 **Layout.** Each feature is written under `<group>/features/<feature>/` (module, controller, service, use cases), so business logic and HTTP code stay apart from the `schema/` folders other packs write.
 
 **Layout.** The service contract and its implementation share one file (`<feature>.service.ts`): the abstract contract on top, `<Feature>ServiceImpl` below delegating to the use cases. `operation.implementation` is optional; bind it only to replace the generated implementation. Feature barrels (`index.ts`) are no longer generated. Specs go to the `test` slot (`test-app` for the application spec) and the vitest config to the `package` slot; map them with `destinations`.
+
+Named calendar-date HTTP parameters are strings validated by CalendarDatePipe. The pipe checks the calendar day and preserves the original YYYY-MM-DD value, including across server timezones. Array response signatures retain their element types. Each HTTP operation also gets a named immutable route constant containing its canonical operation id, method and path.
+
+Groups/features are semantic ownership; output paths, repositories and use-case placement belong to pack layout. Projects can choose an explicit private pack for a different submodule layout without introducing new contract families. Event/listener/workflow and transition contracts already carry semantic intent. Durable outbox dispatch, retries and listener idempotency require a separate runtime implementation; folder generation is not proof of delivery.
