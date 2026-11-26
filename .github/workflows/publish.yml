@@ -34,8 +34,8 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: ${{ vars.AWS_DEFAULT_REGION }}
-      DRYV_API_URL: ${{ vars.DRYV_API_URL }}
-      DRYV_API_KEY: ${{ secrets.DRYV_API_KEY }}
+      PLATFORM_API_URL: ${{ vars.PLATFORM_API_URL }}
+      REGISTRY_PUBLISH_TOKEN: ${{ secrets.REGISTRY_PUBLISH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
