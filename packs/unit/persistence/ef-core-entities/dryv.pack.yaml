@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: EF Core Entities
-  version: 0.1.0
+  version: 0.1.1
   description: Generates .NET 10 EF Core entities and fluent configurations from persistent Dryv schemas.
 
   purpose: persistence

@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Ecto Schemas
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Ecto 3.14 schema modules from persistent Dryv schemas.
 
   purpose: persistence

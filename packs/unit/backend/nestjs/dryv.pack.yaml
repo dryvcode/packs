@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: NestJS Application
-  version: 0.3.1
+  version: 0.3.2
   description: Generates a runnable NestJS application shell (bootstrap, package, tooling, e2e) around the AppModule that inject/backend/nestjs generates.
 
   purpose: backend

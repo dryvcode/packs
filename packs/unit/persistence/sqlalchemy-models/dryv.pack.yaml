@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: SQLAlchemy Models
-  version: 0.1.0
+  version: 0.1.1
   description: Generates SQLAlchemy 2.1 declarative models from persistent Dryv schemas.
 
   purpose: persistence

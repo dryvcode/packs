@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Phoenix Backend
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Phoenix 1.8 JSON controllers, explicit router macros and service behaviours.
 
   purpose: backend

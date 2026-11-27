@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Ecto Changeset Validation
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Elixir wire structs and Ecto changeset validators from Dryv schemas.
 
   purpose: validation

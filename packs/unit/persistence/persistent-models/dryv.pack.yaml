@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Persistent Models
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Persistent 2.18 entity definitions and an aggregate migration module.
 
   purpose: persistence

@@ -20,3 +20,6 @@ Services raise `fastapi.HTTPException` for failures such as "not found".
 ## Use it
 
 The [executable Usage fixture](tests/fixture/dryv.yaml) shows the current source collection, destination and pack activation for this pack.
+
+Generated route arguments are keyword-only, so a required body/header parameter can
+follow a query parameter with a FastAPI default without producing invalid Python.

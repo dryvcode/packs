@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Bruno Collection
-  version: 0.1.0
+  version: 0.1.1
   description: Generates an OpenCollection YAML Bruno collection from Dryv HTTP operations.
 
   purpose: testing

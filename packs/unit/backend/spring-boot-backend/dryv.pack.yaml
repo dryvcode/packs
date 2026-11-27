@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Spring Boot Backend
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Spring Boot 4.1 MVC controllers, Jackson models and feature service interfaces.
 
   purpose: backend

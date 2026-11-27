@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Reitit Backend
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Reitit 0.11 Ring routes with feature service maps and explicit HTTP binding.
 
   purpose: backend

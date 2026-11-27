@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Go Validator DTOs
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Go DTOs and enums with go-playground/validator v10 validation.
 
   purpose: validation

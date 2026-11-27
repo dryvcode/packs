@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Cohttp Backend
-  version: 0.1.0
+  version: 0.1.1
   description: Generates a stable Cohttp Lwt 6.3 backend with Yojson models and separated service records.
 
   purpose: backend

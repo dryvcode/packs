@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: sqlite_orm Models
-  version: 0.1.0
+  version: 0.1.1
   description: Generates C++20 sqlite_orm 1.9 models and an aggregate storage factory from persistent Dryv schemas.
 
   purpose: persistence

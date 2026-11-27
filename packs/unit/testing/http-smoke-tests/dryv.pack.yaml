@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: HTTP Smoke Tests
-  version: 0.1.0
+  version: 0.1.1
   description: Generates portable .http request files from Dryv HTTP operations using canonical effective routes.
 
   purpose: testing

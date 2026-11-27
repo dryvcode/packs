@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Gin Backend
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Gin 1.12 HTTP handlers, typed models and feature service interfaces.
 
   purpose: backend

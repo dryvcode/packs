@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Scotty Backend
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Scotty 0.30 routes, Aeson models and feature service boundaries.
 
   purpose: backend

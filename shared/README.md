@@ -47,3 +47,18 @@ Do not centralize code merely because it looks similar. Framework-specific mappi
 The synchronized copies inside pack folders are intentional portability artifacts, not independent sources of truth.
 
 Test data belongs in `fixtures/`, not here.
+
+## Generated project ignore files
+
+`templates/project.gitignore` is copied to every unit pack's template root through
+`assets.json`. It excludes local secrets, dependencies, build output and caches while
+keeping generated source, migrations, environment examples and dependency lockfiles
+trackable. Inject packs do not replace a host project's ignore file. A monorepo may
+also keep a root ignore file; pack files apply within each generated unit destination.
+
+These output changes bump unit pack patch versions. Run shared synchronization and
+catalog checks before releasing the new immutable archives; editing this checkout
+does not update already-published packs or a worker pinned to an earlier commit.
+Existing JavaScript pack manifests provide reviewed format and dependency-install
+actions. Hosted execution intentionally disables arbitrary pack actions and provides
+its own pinned formatting stage. Install dependencies locally from reviewed manifests.

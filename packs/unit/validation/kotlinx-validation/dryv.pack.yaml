@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Kotlinx Validation
-  version: 0.1.0
+  version: 0.1.1
   description: Generates kotlinx.serialization DTOs and deterministic validation helpers for Kotlin/JVM.
 
   purpose: validation

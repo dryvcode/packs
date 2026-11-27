@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Malli Schemas
-  version: 0.1.0
+  version: 0.1.1
   description: Generates reusable Malli 0.20.2 schemas from Dryv schemas and enum properties.
 
   purpose: validation

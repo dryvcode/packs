@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Symfony Validator DTOs
-  version: 0.1.0
+  version: 0.1.1
   description: Generates typed PHP DTOs and Symfony Validator 8.1 validators from Dryv schemas.
 
   purpose: validation

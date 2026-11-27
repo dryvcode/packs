@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: k6 Smoke Tests
-  version: 0.1.0
+  version: 0.1.1
   description: Generates a runnable k6 smoke suite from Dryv HTTP operations and declared success statuses.
 
   purpose: testing

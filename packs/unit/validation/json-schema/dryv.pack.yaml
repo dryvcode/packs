@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: JSON Schema
-  version: 0.1.0
+  version: 0.1.1
   description: Generates JSON Schema Draft 2020-12 validation documents from Dryv schemas.
 
   purpose: validation

@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Scala Circe Validation
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Scala 3.9 Circe wire models with pure generated validation functions.
 
   purpose: validation

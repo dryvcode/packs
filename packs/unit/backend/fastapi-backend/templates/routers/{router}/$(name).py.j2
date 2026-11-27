@@ -66,7 +66,8 @@ def {{ file.symbols.router }}(service: {{ file.symbols.service }}) -> APIRouter:
         status_code={{ binding.status }}{% endfor %},
     )
     async def {{ operation.name.snake }}(
-{%- for binding in http.inputs %}
+{% if http.inputs %}        *,
+{% endif %}{%- for binding in http.inputs %}
         {% if binding.is.path %}{{ binding.name }}: {{ value_type(binding.port.value) }}{% elif binding.is.query %}{{ binding.port.name.snake }}: {{ value_type(binding.port.value) }} = Query(alias="{{ binding.name }}"){% else %}{{ binding.port.name.snake }}: {{ value_type(binding.port.value) }}{% endif %},
 {%- endfor %}
     ) -> {{ result_type(operation) }}:

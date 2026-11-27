@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: dry-validation Contracts
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Ruby wire models and dry-validation 1.11 contracts from Dryv schemas.
 
   purpose: validation

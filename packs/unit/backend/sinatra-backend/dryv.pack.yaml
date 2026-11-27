@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Sinatra Backend
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Sinatra 4.2 route registration modules, wire models and service boundaries.
 
   purpose: backend

@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: ASP.NET Core Backend
-  version: 0.1.0
+  version: 0.1.1
   description: Generates .NET 10 ASP.NET Core endpoint registration, feature service interfaces and System.Text.Json models.
 
   purpose: backend

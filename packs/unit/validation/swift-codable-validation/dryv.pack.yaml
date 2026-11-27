@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Swift Codable Validation
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Swift 6 Codable models and deterministic validation helpers from Dryv schemas.
 
   purpose: validation

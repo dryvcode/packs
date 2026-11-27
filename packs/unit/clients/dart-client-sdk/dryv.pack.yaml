@@ -9,7 +9,7 @@ source: templates
 
 info:
   title: Dart Client SDK
-  version: 0.1.0
+  version: 0.1.1
   description: Generates typed Dart models, enums, feature API clients, feature libraries, and a root SDK library.
   purpose: clients
   summary: A typed Dart client SDK for the application's HTTP API.

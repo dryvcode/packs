@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: GORM Entities
-  version: 0.1.0
+  version: 0.1.1
   description: Generates GORM v1.31 entity models from persistent Dryv schemas.
 
   purpose: persistence

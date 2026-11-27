@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: SeaORM Entities
-  version: 0.1.0
+  version: 0.1.1
   description: Generates SeaORM 2.x dense entity models from persistent Dryv schemas.
 
   purpose: persistence

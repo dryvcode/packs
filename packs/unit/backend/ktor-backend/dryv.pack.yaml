@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Ktor Backend
-  version: 0.1.0
+  version: 0.1.1
   description: Generates Ktor 3.6 route registration, kotlinx.serialization models and coroutine service interfaces.
 
   purpose: backend

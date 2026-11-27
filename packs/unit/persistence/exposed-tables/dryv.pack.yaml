@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Exposed Tables
-  version: 0.1.0
+  version: 0.1.1
   description: Generates JetBrains Exposed 1.5 table definitions from persistent Dryv schemas.
 
   purpose: persistence

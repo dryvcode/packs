@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: C++ Validation
-  version: 0.1.0
+  version: 0.1.1
   description: Generates C++20 wire models and dependency-light validation helpers from Dryv schemas.
 
   purpose: validation
