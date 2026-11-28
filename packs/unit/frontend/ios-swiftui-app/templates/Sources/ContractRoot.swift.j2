@@ -39,7 +39,7 @@ struct ContractRoot: View {
     var body: some View {
         switch result {
         case .success(let data): ContractExperience(data:data)
-        case .failure: ContentUnavailableView { Label("FaidiBiz",systemImage:"exclamationmark.triangle") } description: { Text("Preview resources unavailable / Rasilimali hazipatikani") } actions: { Button("Retry / Jaribu tena") { result = Result { try ContractData.load() } } }
+        case .failure: ContentUnavailableView { Label({{ pack.inputs.brand | tojson }},systemImage:"exclamationmark.triangle") } description: { Text("Preview resources unavailable / Rasilimali hazipatikani") } actions: { Button("Retry / Jaribu tena") { result = Result { try ContractData.load() } } }
         }
     }
 }
