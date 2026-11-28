@@ -32,6 +32,8 @@ import kotlinx.serialization.json.JsonObject
 {%- macro field_type(field) -%}
 {%- if field.array is not none -%}List<{{ base_type(field.value) }}>{%- else -%}{{ base_type(field.value) }}{%- endif -%}{%- if field.optional or field.nullable -%}?{%- endif -%}
 {%- endmacro -%}
+{{ '\n' }}
+
 
 @Serializable
 data class {{ file.symbol }}(

@@ -2,13 +2,13 @@ version: dryv.pack/v1alpha1
 key: unit.clients.kotlin-client-sdk
 layout: unit
 package:
-  name: dryv-kotlin-client
+  name: { $ref: "#/inputs/package_name" }
 
 source: templates
 
 info:
   title: Kotlin Client SDK
-  version: 0.1.1
+  version: 0.1.2
   description: Generates a Kotlin 2.4.20 Ktor Client SDK with kotlinx.serialization wire types.
 
   purpose: clients
@@ -22,6 +22,7 @@ plugins:
     extensions: [.j2]
 
 inputs:
+  jvm_version: { type: number, default: 21 }
   package_name:
     type: string
     default: org.dryv.generated.client
@@ -66,6 +67,13 @@ templates:
     imports:
       - $ref: "#/templates/model"
       - $ref: "#/templates/enum"
+
+  model-test:
+    $ref: '#/selections/models'
+    output:
+      name: $(group.name.pascal)$(subject.name.pascal)SerializationTest
+      symbol: $(group.name.pascal)$(subject.name.pascal)SerializationTest
+    imports: [{ $ref: '#/templates/model' }]
 
 provides:
   operation.client:

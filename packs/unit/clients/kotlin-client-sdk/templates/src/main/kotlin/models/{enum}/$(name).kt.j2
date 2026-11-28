@@ -17,10 +17,7 @@ import kotlinx.serialization.json.jsonPrimitive
 {%- endmacro -%}
 
 {%- macro string_expr(value) -%}
-String(
-    byteArrayOf({% for byte in value.encode('utf-8') %}{{ byte if byte < 128 else byte - 256 }}{% if not loop.last %}, {% endif %}{% endfor %}),
-    Charsets.UTF_8,
-)
+{{ value | tojson | replace('$', '\\$') }}
 {%- endmacro -%}
 
 {%- macro primitive_expr(value) -%}
@@ -30,6 +27,8 @@ String(
 {%- elif value is string -%}JsonPrimitive({{ string_expr(value) }})
 {%- endif -%}
 {%- endmacro -%}
+{{ '\n' }}
+
 
 @Serializable(with = {{ file.symbol }}.Serializer::class)
 data class {{ file.symbol }}(val value: JsonPrimitive) {

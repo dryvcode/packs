@@ -84,6 +84,8 @@ import {{ pack.inputs.package_name }}.models.{{ dependency.symbol }}
 {%- endif %}
 {%- endif -%}
 {%- endmacro -%}
+{{ '\n' }}
+
 
 {%- set http = operation.facets.http -%}
 {%- if operation.input and operation.input.kind != 'schema' %}

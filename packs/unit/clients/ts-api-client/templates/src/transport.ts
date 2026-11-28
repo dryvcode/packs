@@ -3,7 +3,7 @@ export interface ApiConfig {
   baseUrl: string;
   credentials?: RequestCredentials;
   headers?: Record<string, string>;
-  fetch?: typeof fetch;
+  fetch?: (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 }
 
 /** Every call resolves to a result; it never throws for HTTP errors. */

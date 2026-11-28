@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: TypeScript API Client
-  version: 0.1.6
+  version: 0.1.7
   description: Generates a framework-free TypeScript client package — models, enums and one typed fetch call per HTTP operation.
   purpose: clients
   summary: A framework-free TypeScript API client over fetch, with typed models and one call per operation.
@@ -21,6 +21,7 @@ plugins:
     extensions: [.j2]
 
 inputs:
+  zod_validation: { type: boolean, default: false }
   package_name: { type: string, default: admin-console-api }
   package_private: { type: boolean, default: false }
 

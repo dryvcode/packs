@@ -2,13 +2,13 @@ version: dryv.pack/v1alpha1
 key: unit.clients.swift-client-sdk
 layout: unit
 package:
-  name: DryvClient
+  name: { $ref: "#/inputs/module_name" }
 
 source: templates
 
 info:
   title: Swift Client SDK
-  version: 0.1.1
+  version: 0.1.2
   description: Generates a Swift 6 URLSession client SDK with Codable models and typed async operations.
 
   purpose: clients

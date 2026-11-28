@@ -3,12 +3,15 @@ plugins {
     kotlin("plugin.serialization") version "2.4.20"
 }
 
-repositories {
-    mavenCentral()
-}
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain({{ pack.inputs.jvm_version | int }})
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 dependencies {
@@ -17,4 +20,5 @@ dependencies {
     implementation("io.ktor:ktor-client-content-negotiation:3.6.0")
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    testImplementation(kotlin("test"))
 }

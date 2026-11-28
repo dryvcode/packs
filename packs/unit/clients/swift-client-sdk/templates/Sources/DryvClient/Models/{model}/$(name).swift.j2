@@ -32,6 +32,8 @@ import Foundation
 {%- macro field_type(field) -%}
 {{- storage_type(field) -}}{%- if field.optional or field.nullable -%}?{%- endif -%}
 {%- endmacro -%}
+{{ '\n' }}
+
 
 public struct {{ file.symbol }}: Codable, Sendable {
 {%- for field in schema.fields %}

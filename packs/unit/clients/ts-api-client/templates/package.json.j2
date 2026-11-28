@@ -13,5 +13,6 @@
     "./models/*": "./src/models/*.ts",
     "./enums/*": "./src/enums/*.ts"
   },
+  {% if pack.inputs.zod_validation %}"dependencies": { "zod": "3.25.76" },{% endif %}
   "sideEffects": false
 }

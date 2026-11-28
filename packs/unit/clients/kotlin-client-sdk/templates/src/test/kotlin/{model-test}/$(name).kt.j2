@@ -1,0 +1,17 @@
+package {{ pack.inputs.package_name }}
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.serialization.json.Json
+{% for dependency in file.dependencies if dependency.template == 'model' and dependency.target.id == schema.id %}
+import {{ pack.inputs.package_name }}.models.{{ dependency.symbol }}
+class {{ file.symbol }} {
+{% for example in schema.examples %}
+    @Test fun example{{ loop.index }}RoundTrips() {
+        val source = {{ example | tojson | tojson | replace('$', '\\$') }}
+        val value = Json.decodeFromString<{{ dependency.symbol }}>(source)
+        val result = Json.encodeToString({{ dependency.symbol }}.serializer(),value)
+        assertEquals(Json.parseToJsonElement(source), Json.parseToJsonElement(result))
+    }
+{% endfor %}
+}
+{% endfor %}

@@ -90,7 +90,7 @@ z.string()
 {%- endmacro -%}
 import { z } from "zod";
 {%- for dependency in file.dependencies %}{% if dependency.symbol and dependency.symbol != file.symbol %}
-import { {{ dependency.symbol }} } from "./{{ dependency.path.relative }}";
+import { {{ dependency.symbol }} } from "{{ (dependency.path.prefixed | replace('.ts', '')) if dependency.path.prefixed else ('./' ~ dependency.path.relative) }}";
 {%- endif %}{% endfor %}
 
 /**
