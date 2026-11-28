@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 
-import type { FieldMeta } from "../../lib/dryv/transport.ts";
+import type { FieldMeta } from "@/lib/dryv/transport.ts";
 
 /** A form built from a schema's field metadata. Values are typed by each field's kind. */
 export function DryvForm({
@@ -19,7 +19,8 @@ export function DryvForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const values: Record<string, unknown> = {};
     for (const field of fields) {
       const raw = data.get(field.name);
@@ -32,6 +33,7 @@ export function DryvForm({
     setError(null);
     try {
       await onSubmit(values);
+      form.reset();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {

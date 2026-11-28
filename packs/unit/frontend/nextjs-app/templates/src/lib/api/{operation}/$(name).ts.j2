@@ -14,12 +14,12 @@
 {%- endif -%}
 {%- endmacro -%}
 {%- set http = operation.facets.http -%}
-import { type ClientInput, type ClientResponse, type FieldMeta, send } from "../../dryv/transport.ts";
+import { type ClientInput, type ClientResponse, type FieldMeta, send } from "@/lib/dryv/transport.ts";
 {%- for dependency in file.dependencies %}{% if dependency.symbol %}
 {%- if dependency.template == 'model' %}
-import { type {{ dependency.symbol }}, {{ dependency.symbol }}Fields } from "./{{ dependency.path.relative }}";
+import { type {{ dependency.symbol }}, {{ dependency.symbol }}Fields } from "{{ dependency.path.prefixed or '@/' ~ (dependency.path.pack | replace('src/', '')) }}";
 {%- else %}
-import type { {{ dependency.symbol }} } from "./{{ dependency.path.relative }}";
+import type { {{ dependency.symbol }} } from "{{ dependency.path.prefixed or '@/' ~ (dependency.path.pack | replace('src/', '')) }}";
 {%- endif %}
 {%- endif %}{% endfor %}
 

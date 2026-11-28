@@ -4,13 +4,13 @@ Generates Next.js **server actions** over [`next-api-bridge`](https://www.npmjs.
 
 | IR | Generated |
 | --- | --- |
-| operation with an HTTP facet | `actions/<group>/<operation>.actions.ts` (`'use server'`): `<operation>(input)` and `<Operation>Input` |
+| operation with an HTTP facet | `src/actions/<group>/<operation>.actions.ts` (`'use server'`): `<operation>(input)` and `<Operation>Input` |
 | `create` / `update` operation with a body | also `<operation>Action`, a `useActionState` form action |
-| operations of a group | `routes/<group>.ts`: `<group>Routes`, strings for static paths and typed functions for parameterised ones (`routes/index.ts` barrel) |
-| schema | `types/<schema>.ts` interface |
-| enum | `types/enums/<enum>.ts` |
+| operations of a group | `src/routes/<group>.ts`: `<group>Routes`, strings for static paths and typed functions for parameterised ones (`src/routes/index.ts` barrel) |
+| schema | `src/types/<schema>.ts` interface |
+| enum | `src/types/enums/<enum>.ts` |
 
-Support files: `helpers/api.ts` (the server-only bridge client), `helpers/helpers.ts` (`ActionInput`, `requestOptions`, form-data cleaning) and `helpers/enum.ts`.
+Support files: `src/helpers/api.ts` (the server-only bridge client), `src/helpers/helpers.ts` (`ActionInput`, `requestOptions`, form-data cleaning) and `src/helpers/enum.ts`.
 
 ## Calling convention (`operation.client`)
 
@@ -43,3 +43,9 @@ The [executable Usage fixture](tests/fixture/dryv.yaml) shows the current source
 - provides `operation.client`
 - provides `schema.types`
 - provides `property.enum.types`
+
+Generated imports use `package_name` (default `next_api_bridge`) as a configured
+package/root alias. For a destination at `out/client`, map
+`next_api_bridge/*` to `out/client/src/*` in the consuming app's TypeScript paths
+and use destination `imports: { root: "src", prefix: "next_api_bridge/" }`.
+Keep that namespace resolvable at runtime through the app bundler or an installed package.

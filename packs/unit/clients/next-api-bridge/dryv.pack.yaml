@@ -8,7 +8,7 @@ source: templates
 
 info:
   title: Next API Bridge
-  version: 0.1.1
+  version: 0.1.2
   description: Generates Next.js server actions over next-api-bridge for every HTTP operation, with route maps, useActionState form actions and schema types.
   purpose: clients
   summary: Next.js server actions over next-api-bridge, with routes, form actions and types.

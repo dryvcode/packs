@@ -9,7 +9,12 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["bun"]
+    "types": ["bun"],
+    "paths": {
+      "@/*": ["./out/web/src/*"],
+      "#web-bridge/*": ["./out/web-bridge/src/*"],
+      "next_api_bridge/*": ["./out/client/src/*"]
+    }
   },
   "include": ["out/**/*.ts", "out/**/*.tsx", "app.test.tsx", "happydom.ts"]
 }

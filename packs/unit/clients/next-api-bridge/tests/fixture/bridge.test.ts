@@ -1,13 +1,26 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
 // The bridge's server client needs a live Next.js request; record calls instead.
-type Call = { method: string; path: string; body?: unknown; options?: Record<string, unknown> };
-const calls: Call[] = [];
-const respond = (method: string) => async (path: string, ...rest: unknown[]) => {
-  const [body, options] = method === "get" ? [undefined, rest[0]] : [rest[0], rest[1]];
-  calls.push({ method, path, body, options: options as Record<string, unknown> });
-  return { success: true, message: "ok", body: { id: "u1" }, status: 200 };
+type Call = {
+  method: string;
+  path: string;
+  body?: unknown;
+  options?: Record<string, unknown>;
 };
+const calls: Call[] = [];
+const respond =
+  (method: string) =>
+  async (path: string, ...rest: unknown[]) => {
+    const [body, options] =
+      method === "get" ? [undefined, rest[0]] : [rest[0], rest[1]];
+    calls.push({
+      method,
+      path,
+      body,
+      options: options as Record<string, unknown>,
+    });
+    return { success: true, message: "ok", body: { id: "u1" }, status: 200 };
+  };
 mock.module("server-only", () => ({}));
 mock.module("next-api-bridge", () => ({
   createNextApiBridge: () => ({
@@ -25,10 +38,12 @@ mock.module("next/navigation", () => ({
   },
 }));
 
-const { createUser, createUserAction } = await import("./out/actions/core/create-user.actions.ts");
-const { getUser } = await import("./out/actions/core/get-user.actions.ts");
-const { listUsers } = await import("./out/actions/core/list-users.actions.ts");
-const { coreRoutes } = await import("./out/routes/index.ts");
+const { createUser, createUserAction } =
+  await import("./out/src/actions/core/create-user.actions.ts");
+const { getUser } = await import("./out/src/actions/core/get-user.actions.ts");
+const { listUsers } =
+  await import("./out/src/actions/core/list-users.actions.ts");
+const { coreRoutes } = await import("./out/src/routes/index.ts");
 
 beforeEach(() => {
   calls.length = 0;
@@ -37,9 +52,15 @@ beforeEach(() => {
 
 describe("generated server actions", () => {
   test("send the operation's method, path and body", async () => {
-    const response = await createUser({ body: { displayName: "Ada" } as never });
+    const response = await createUser({
+      body: { displayName: "Ada" } as never,
+    });
     expect(response).toMatchObject({ success: true, body: { id: "u1" } });
-    expect(calls[0]).toMatchObject({ method: "post", path: "/users", body: { displayName: "Ada" } });
+    expect(calls[0]).toMatchObject({
+      method: "post",
+      path: "/users",
+      body: { displayName: "Ada" },
+    });
   });
 
   test("interpolate path parameters", async () => {

@@ -44,14 +44,14 @@
 
 import { useEffect, useState } from "react";
 
-import { DryvForm } from "../../../components/dryv/dryv-form.tsx";
-import { DryvResult } from "../../../components/dryv/dryv-result.tsx";
-import type { ClientResponse } from "../../../lib/dryv/transport.ts";
+import { DryvForm } from "@/components/dryv/dryv-form.tsx";
+import { DryvResult } from "@/components/dryv/dryv-result.tsx";
+import type { ClientResponse } from "@/lib/dryv/transport.ts";
 {%- for dependency in file.dependencies %}{% if dependency.symbol %}
 {%- if dependency.slot == 'operation.client' %}
-import { {{ dependency.symbol }} } from "./{{ dependency.path.relative }}";
+import { {{ dependency.symbol }} } from "{{ dependency.path.prefixed or '@/' ~ (dependency.path.pack | replace('src/', '')) }}";
 {%- elif dependency.template == 'operation' %}
-import { {% if bound_client(dependency.target) == '' %}{{ dependency.symbol }}, {% endif %}{{ dependency.symbol }}InputFields, {{ dependency.symbol }}OutputFields, {{ dependency.symbol }}Request } from "./{{ dependency.path.relative }}";
+import { {% if bound_client(dependency.target) == '' %}{{ dependency.symbol }}, {% endif %}{{ dependency.symbol }}InputFields, {{ dependency.symbol }}OutputFields, {{ dependency.symbol }}Request } from "{{ dependency.path.prefixed or '@/' ~ (dependency.path.pack | replace('src/', '')) }}";
 {%- endif %}
 {%- endif %}{% endfor %}
 
@@ -65,16 +65,17 @@ export default function {{ file.symbol }}() {
     return response;
   };
 
-  useEffect(() => {
+  async function refreshPresented() {
 {%- for part in view.parts %}
 {%- if part.kind == 'present' and part.present.source.port is not none %}
 {%- set operation = part.present.source.port.operation %}
 {%- if collected(operation) == '' and shown_earlier(operation, loop.index) == '' %}
-    void {{ call(operation) }}({{ own(operation) }}Request() as never).then(keep("{{ own(operation) }}"));
+    await {{ call(operation) }}({{ own(operation) }}Request() as never).then(keep("{{ own(operation) }}"));
 {%- endif %}
 {%- endif %}
 {%- endfor %}
-  }, []);
+  }
+  useEffect(() => { void refreshPresented(); }, []);
 
   return (
     <main className="dryv-page">
@@ -93,6 +94,7 @@ export default function {{ file.symbol }}() {
               await {{ call(port.operation) }}({{ own(port.operation) }}Request({ {{ port.name.camel }}: values as never }) as never),
             );
             if (!response.success) throw new Error(response.message);
+            await refreshPresented();
           }}
         />
 {%- elif part.kind == 'present' and part.present.source.port is not none %}

@@ -10,10 +10,13 @@ sources:
 destinations:
   web:
     path: out/web
+    imports: { root: src, prefix: "@/" }
   client:
     path: out/client
+    imports: { root: src, prefix: "next_api_bridge/" }
   webBridge:
     path: out/web-bridge
+    imports: { root: src, prefix: "#web-bridge/" }
 authoring:
   source:
     $ref: "#/sources/authoring/main"

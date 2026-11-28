@@ -73,9 +73,9 @@ import {
   type FormActionResult,
 {%- endif %}
   requestOptions,
-} from '../../helpers';
+} from '{{ pack.inputs.package_name }}/helpers';
 {%- for dependency in file.dependencies %}{% if dependency.symbol %}
-import {% if dependency.template != 'enum' %}type {% endif %}{ {{ dependency.symbol }} } from './{{ dependency.path.relative | replace(".ts", "") }}';
+import {% if dependency.template != 'enum' %}type {% endif %}{ {{ dependency.symbol }} } from '{{ (dependency.path.prefixed or pack.inputs.package_name ~ "/" ~ (dependency.path.pack | replace("src/", ""))) | replace(".ts", "") }}';
 {%- endif %}{% endfor %}
 
 export type {{ input_type }} = ActionInput<{{ params_type(http) }}, {{ query_type(http) }}, {{ body_type(http) }}>;
