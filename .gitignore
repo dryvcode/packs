@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+__pycache__/
+catalog.json
+.env
+.env.*
+!.env.example
+
+# Build output and Gradle caches never belong in pack templates
+**/templates/**/.gradle/
+**/templates/build/
