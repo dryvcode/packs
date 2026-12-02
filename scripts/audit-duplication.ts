@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import {
@@ -107,7 +107,10 @@ for (const [pack, mappings] of Object.entries(fixtureManifest.packs ?? {})) {
 }
 
 const risky = packFiles.filter(
-  (path) => path.includes("/templates/") || path.includes("/tests/fixture/"),
+  (path) =>
+    (path.includes("/templates/") || path.includes("/tests/fixture/")) &&
+    // Empty files (marker files such as __init__.py) carry no content to centralize.
+    statSync(join(REPO, path)).size > 0,
 );
 const groups = new Map<string, string[]>();
 

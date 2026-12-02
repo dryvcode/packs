@@ -1,10 +1,10 @@
 # Dryv packs
 
 <p align="left">
-  <a href="https://dryv.alidantech.org"><img src=".docs/badge/built-with-dryv.svg" alt="built with dryv"></a>
+  <a href="https://dryvcode.com"><img src=".docs/badge/built-with-dryv.svg" alt="built with dryv"></a>
 </p>
 
-Official packs for [Dryv](https://dryv.alidantech.org): portable generation packs that turn Canonical Runtime IR into framework-native source code, configuration, documentation, tests and complete generated units.
+Official packs for [Dryv](https://dryvcode.com): portable generation packs that turn Canonical Runtime IR into framework-native source code, configuration, documentation, tests and complete generated units.
 
 > **Status:** being set up. No packs are published yet.
 
@@ -97,6 +97,8 @@ bun run catalog:check
 bun run test:packs
 ```
 
+Browse published packs at https://packs.dryvcode.com and the docs at https://docs.dryvcode.com.
+
 See [pack testing](.docs/testing.md), [folder structure](.docs/folder-structure.md), and [the active repository plan](.docs/plan.md).
 
 ## Publishing official releases
@@ -110,7 +112,7 @@ Publishing requires the dedicated `REGISTRY_PUBLISH_TOKEN`; listing releases for
 a dry run is public and does not require that token.
 
 ```bash
-export PLATFORM_API_URL=https://api.example.org
+export PLATFORM_API_URL=https://api.dryvcode.com
 bun scripts/publish.ts --pack inject/backend/nestjs --dry-run
 read -rsp 'Registry publish token: ' REGISTRY_PUBLISH_TOKEN
 printf '\n'

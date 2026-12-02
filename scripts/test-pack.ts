@@ -29,7 +29,7 @@ type FixtureManifest = {
   packs?: Record<string, Record<string, string>>;
 };
 
-function cliCommand(): string[] {
+function cliCommand(): string[] | null {
   const configured = process.env.DRYV_CLI?.trim();
   if (configured) {
     return configured.split(/\s+/).map((part) =>
@@ -37,15 +37,24 @@ function cliCommand(): string[] {
     );
   }
 
-  const sibling = resolve(REPO, "../dryv/source/apps/cli/bin/dryv.ts");
-  if (existsSync(sibling)) return ["bun", sibling];
-
-  throw new Error(
-    "No current Dryv CLI found. Set DRYV_CLI or keep the dryv repository beside packs.",
-  );
+  for (const candidate of [
+    "../platform/source/packages/dryv-cli/bin/dryv.ts",
+    "../platform/source/apps/cli/bin/dryv.ts",
+  ]) {
+    const bin = resolve(REPO, candidate);
+    if (existsSync(bin)) return ["bun", bin];
+  }
+  return null;
 }
 
-const CLI = cliCommand();
+const FOUND_CLI = cliCommand();
+if (!FOUND_CLI) {
+  console.log(
+    "skip: no Dryv CLI found. Set DRYV_CLI or keep the platform repository beside packs to render pack fixtures.",
+  );
+  process.exit(0);
+}
+const CLI: string[] = FOUND_CLI;
 const API_URL = process.env.DRYV_API_URL ?? "http://127.0.0.1:8750";
 const RUNS_ROOT = resolve(process.env.DRYV_TMP_ROOT ?? join(tmpdir(), "dryv"));
 const FIXTURE_MANIFEST = JSON.parse(

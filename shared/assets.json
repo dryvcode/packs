@@ -2,14 +2,14 @@
   "templates/typescript/enum.ts.j2": [
     "packs/inject/persistence/mongoose/templates/enums/{enum}/$(name).enum.ts.j2",
     "packs/inject/types/typescript/templates/{enum}/$(name).enum.ts.j2",
-    "packs/unit/clients/next-api-bridge/templates/types/enums/{enum}/$(name).ts.j2",
+    "packs/inject/types/typescript/templates/{enum}/schema/enum/$(name).enum.ts.j2",
+    "packs/unit/clients/next-api-bridge/templates/src/types/enums/{enum}/$(name).ts.j2",
     "packs/unit/clients/ts-api-client/templates/src/enums/{enum}/$(name).ts.j2",
-    "packs/unit/frontend/nextjs-app/templates/lib/types/{enum}/$(name).enum.ts.j2"
+    "packs/unit/frontend/nextjs-app/templates/src/lib/types/{enum}/$(name).enum.ts.j2"
   ],
   "templates/typescript/export-index.ts.j2": [
     "packs/inject/persistence/mongoose/templates/{index}/index.ts.j2",
-    "packs/inject/validation/joi/templates/{index}/index.ts.j2",
-    "packs/inject/validation/zod/templates/{index}/index.ts.j2"
+    "packs/inject/validation/joi/templates/{index}/index.ts.j2"
   ],
   "templates/typescript/export-index.ts.hbs": [
     "packs/inject/backend/nestjs/templates/{feature-index}/index.ts.hbs",
@@ -104,22 +104,18 @@
     "packs/unit/persistence/fluent-models/templates/Sources/DryvPersistence/DryvJSONValue.swift.j2"
   ],
   "templates/swift/wire-enum.swift.j2": [
-    "packs/unit/clients/swift-client-sdk/templates/Sources/DryvClient/Models/{enum}/$(name).swift.j2",
     "packs/unit/validation/swift-codable-validation/templates/Sources/DryvValidation/Models/{enum}/$(name).swift.j2",
     "packs/unit/backend/vapor-backend/templates/Sources/DryvBackend/Models/{enum}/$(name).swift.j2"
   ],
   "templates/swift/wire-model.swift.j2": [
-    "packs/unit/clients/swift-client-sdk/templates/Sources/DryvClient/Models/{model}/$(name).swift.j2",
     "packs/unit/validation/swift-codable-validation/templates/Sources/DryvValidation/Models/{model}/$(name).swift.j2",
     "packs/unit/backend/vapor-backend/templates/Sources/DryvBackend/Models/{model}/$(name).swift.j2"
   ],
   "templates/kotlin/kotlinx-enum.kt.j2": [
-    "packs/unit/clients/kotlin-client-sdk/templates/src/main/kotlin/models/{enum}/$(name).kt.j2",
     "packs/unit/backend/ktor-backend/templates/src/main/kotlin/models/{enum}/$(name).kt.j2",
     "packs/unit/validation/kotlinx-validation/templates/src/main/kotlin/models/{enum}/$(name).kt.j2"
   ],
   "templates/kotlin/kotlinx-model.kt.j2": [
-    "packs/unit/clients/kotlin-client-sdk/templates/src/main/kotlin/models/{model}/$(name).kt.j2",
     "packs/unit/backend/ktor-backend/templates/src/main/kotlin/models/{model}/$(name).kt.j2",
     "packs/unit/validation/kotlinx-validation/templates/src/main/kotlin/models/{dto}/$(name).kt.j2"
   ],
@@ -295,5 +291,9 @@
     "packs/unit/validation/symfony-validator-dtos/templates/.gitignore",
     "packs/unit/validation/validator-dtos/templates/.gitignore",
     "packs/unit/validation/yojson-validation/templates/.gitignore"
+  ],
+  "templates/typescript/geo-json.ts": [
+    "packs/inject/backend/nestjs/tests/fixture/fixture-packs/entity-types/templates/geo-json.ts",
+    "packs/unit/clients/ts-api-client/templates/src/geo-json.ts"
   ]
 }
