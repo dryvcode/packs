@@ -1,6 +1,6 @@
 # Next API Bridge pack
 
-Generates Next.js **server actions** over [`next-api-bridge`](https://www.npmjs.com/package/next-api-bridge) for every HTTP operation. This is the Dryv version of the old CodepotG Next.js generator.
+Generates Next.js **server actions** over [`next-api-bridge`](https://www.npmjs.com/package/next-api-bridge) for every HTTP operation.
 
 | IR | Generated |
 | --- | --- |

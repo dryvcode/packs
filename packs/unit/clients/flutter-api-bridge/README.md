@@ -1,6 +1,6 @@
 # Flutter API Bridge pack
 
-Generates a Dart/Flutter package over [`flutter_api_bridge`](https://pub.dev/packages/flutter_api_bridge). This is the Dryv version of the riderescue Dart templates.
+Generates a Dart/Flutter package over [`flutter_api_bridge`](https://pub.dev/packages/flutter_api_bridge).
 
 | IR | Generated |
 | --- | --- |

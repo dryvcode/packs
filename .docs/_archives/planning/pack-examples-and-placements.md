@@ -603,7 +603,7 @@ Existing package metadata already points toward this model.
 Dart example:
 
 ```text
-package name: riderescue_api
+package name: example_api
 import root: lib
 producer: lib/src/models/user.dart
 ```
@@ -611,7 +611,7 @@ producer: lib/src/models/user.dart
 A Dart pack can render:
 
 ```dart
-import 'package:riderescue_api/src/models/user.dart';
+import 'package:example_api/src/models/user.dart';
 ```
 
 The Engine does not construct Dart syntax; it exposes the generic address components.

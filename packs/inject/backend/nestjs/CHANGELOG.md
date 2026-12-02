@@ -29,7 +29,7 @@
 
 - Split each feature into `<feature>.controller.ts`, `<feature>.service.ts` and `<feature>.module.ts`, following NestJS conventions; the module remains the `operation.server` provider.
 - Move the cookie parameter decorator to `common/server/http/cookie.decorator.ts`.
-- Remove the unfinished feature API contract template (its `codepot-openapi@0.0.4` dependency cannot be installed).
+- Remove the unfinished feature API contract template (its OpenAPI dependency cannot be installed).
 
 ## 0.1.0
 
