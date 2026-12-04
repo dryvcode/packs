@@ -60,6 +60,7 @@ Backend:
 - [x] `unit/backend/nestjs`
 - [x] `unit/backend/phoenix-backend`
 - [x] `unit/backend/reitit-backend`
+- [x] `unit/backend/rust-jsonrpc-server`
 - [x] `unit/backend/scotty-backend`
 - [x] `unit/backend/sinatra-backend`
 - [x] `unit/backend/spring-boot-backend`
@@ -84,6 +85,7 @@ Clients:
 - [x] `unit/clients/python-client-sdk`
 - [x] `unit/clients/ruby-client-sdk`
 - [x] `unit/clients/rust-client-sdk`
+- [x] `unit/clients/rust-jsonrpc-client`
 - [x] `unit/clients/scala-client-sdk`
 - [x] `unit/clients/swift-client-sdk`
 - [x] `unit/clients/ts-api-client`
@@ -174,7 +176,7 @@ Dart/Flutter is represented strongly for clients and frontend projects, but is n
 - schema validation → `zod`, `joi`
 - HTTP backends → `fastapi-backend`, `nestjs`, `axum-backend`, `jakarta-rest-backend`, `go-net-http-backend`, `aspnet-core-backend`, `symfony-backend`, `vapor-backend`, `ktor-backend`, `sinatra-backend`, `phoenix-backend`, `crow-backend`, `http4s-backend`, `reitit-backend`
 - HTTP SDKs → `ts-api-client`, `dart-client-sdk`, `go-client-sdk`, `rust-client-sdk`, `java-client-sdk`, `csharp-client-sdk`, `python-client-sdk`, `php-client-sdk`, `swift-client-sdk`, `kotlin-client-sdk`, `ruby-client-sdk`, `elixir-client-sdk`, `cpp-client-sdk`, `scala-client-sdk`, `clojure-client-sdk`
-- JSON-RPC clients → `ts-jsonrpc-client` (on the `runtime/typescript` package)
+- JSON-RPC (dryv `docs/reference/rpc-protocol.md`) → server `rust-jsonrpc-server`, clients `ts-jsonrpc-client` and `rust-jsonrpc-client`, on the runtimes in `runtime/typescript` and `runtime/rust`, with shared conformance transcripts in `runtime/transcripts`
 - existing-project UI → `react-crud-forms`
 - complete frontend app → `nextjs-app`, `flutter-app`, `react-native-app`
 - framework bridge client → `next-api-bridge`, `flutter-api-bridge`
