@@ -55,9 +55,21 @@
 {%- macro body_example(http) -%}
 {%- for binding in http.inputs %}{% if binding.is.body and binding.port.value.is.schema %}{{ symbol_for(binding.port.value.schema, 'schema.examples') }}{% endif %}{% endfor -%}
 {%- endmacro -%}
+{%- macro body_valid(http) -%}
+{%- for binding in http.inputs %}{% if binding.is.body and binding.port.value.is.schema %}{{ valid_of(binding.port.value.schema) }}{% endif %}{% endfor -%}
+{%- endmacro -%}
 {%- macro success_status(http) -%}
 {%- for binding in http.outputs %}{% if loop.first %}{{ binding.status }}{% endif %}{% endfor -%}
 {%- if not http.outputs -%}{% if http.method == 'POST' %}201{% else %}200{% endif %}{%- endif -%}
+{%- endmacro -%}
+{#- A valid value of a schema: Dryv's contract-derived `schema.example` when there is one, else the schema's example from `schema.examples`. -#}
+{%- macro literal_of(schema) -%}
+{ {% for field in schema.fields %}{% if field.name.raw in schema.example %}{{ field.name.camel | tojson }}: {{ schema.example[field.name.raw] | tojson }}, {% endif %}{% endfor %}}
+{%- endmacro -%}
+{%- macro valid_of(schema) -%}
+{%- if schema.example is not none -%}{{ literal_of(schema) }}
+{%- elif symbol_for(schema, 'schema.examples') -%}{{ symbol_for(schema, 'schema.examples') }}.valid()
+{%- endif -%}
 {%- endmacro -%}
 {%- macro output_example(operation) -%}
 {%- if operation.output is not none and operation.output.value.is.schema -%}{{ symbol_for(operation.output.value.schema, 'schema.examples') }}{%- endif -%}
@@ -67,11 +79,11 @@
 {
         params: { {% for binding in http.inputs %}{% if binding.is.path %}{{ binding.name | tojson }}: {{ scalar_sample(binding.port.value) }}, {% endif %}{% endfor %}},
         query: {
-{%- for binding in http.inputs %}{% if binding.is.query %} {{ binding.name | tojson }}: {{ scalar_sample(binding.port.value) }},{% elif binding.is.query_object and binding.port.value.is.schema and symbol_for(binding.port.value.schema, 'schema.examples') %} ...queryOf({{ symbol_for(binding.port.value.schema, 'schema.examples') }}.valid()),{% endif %}{% endfor %} },
+{%- for binding in http.inputs %}{% if binding.is.query %} {{ binding.name | tojson }}: {{ scalar_sample(binding.port.value) }},{% elif binding.is.query_object and binding.port.value.is.schema and valid_of(binding.port.value.schema) %} ...queryOf({{ valid_of(binding.port.value.schema) }}),{% endif %}{% endfor %} },
         headers: {
 {%- for binding in http.inputs %}{% if binding.is.header %} {{ binding.name | tojson }}: String({{ scalar_sample(binding.port.value) }}),{% elif binding.is.cookie %} cookie: `{{ binding.name }}=${String({{ scalar_sample(binding.port.value) }})}`,{% endif %}{% endfor %} },
 {%- if body_example(http) %}
-        body: {{ body_example(http) }}.valid(),
+        body: {{ body_valid(http) }},
 {%- endif %}
       }
 {%- endmacro -%}
@@ -183,8 +195,8 @@ describe("{{ http.method }} {{ http.path.effective }} ({{ operation.name.camel }
 {%- else %}
   it("passes a valid request to the service and answers with the contract status", async () => {
     const sent: Sent = {{ request(operation, http) }};
-{%- if output_example(operation) %}
-    const result = {{ output_example(operation) }}.valid();
+{%- if operation.output is not none and operation.output.value.is.schema and valid_of(operation.output.value.schema) %}
+    const result = {{ valid_of(operation.output.value.schema) }};
 {%- else %}
     const result = undefined;
 {%- endif %}

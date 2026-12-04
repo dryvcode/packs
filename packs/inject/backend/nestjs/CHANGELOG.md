@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The e2e specs build request bodies, query objects and service results from Dryv's `schema.example` when it is not null, and use the `schema.examples` symbol only when it is.
+
 ## 0.9.0
 
 - Merge the service contract and implementation into one file; drop the feature and root barrels.
