@@ -34,12 +34,21 @@ export class LineDecoder {
 
 /** Parses one line. Returns undefined for anything that is not a JSON object. */
 export function parseLine(line: string): Record<string, unknown> | undefined {
+  const parsed = parseLineStrict(line);
+  return parsed.kind === "object" ? parsed.value : undefined;
+}
+
+/** Like `parseLine`, but tells a parse error apart from a valid JSON value that is not an object (an invalid request). */
+export function parseLineStrict(
+  line: string,
+): { kind: "object"; value: Record<string, unknown> } | { kind: "invalid" } | { kind: "parse_error" } {
+  let value: unknown;
   try {
-    const value: unknown = JSON.parse(line);
-    return typeof value === "object" && value !== null && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : undefined;
+    value = JSON.parse(line);
   } catch {
-    return undefined;
+    return { kind: "parse_error" };
   }
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? { kind: "object", value: value as Record<string, unknown> }
+    : { kind: "invalid" };
 }

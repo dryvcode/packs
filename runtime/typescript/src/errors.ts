@@ -7,8 +7,14 @@ export const RpcErrorCode = {
   InternalError: -32603,
   /** A declared Dryv Failure. `data.failure` carries the Failure code. */
   Failure: 1000,
-  /** The request was cancelled (same value the Language Server Protocol uses). */
-  Cancelled: -32800,
+  /** The request was cancelled. */
+  Cancelled: 1001,
+  /** Not available (for example the reserved `agent.` namespace). */
+  NotAvailable: 1002,
+  /** The handshake token is missing or wrong. */
+  Unauthorized: 1003,
+  /** A request arrived before `initialize` completed. */
+  NotInitialized: 1004,
   /** Local only: the connection closed before a response arrived. */
   ConnectionClosed: -32001,
   /** Local only: the call timed out. */

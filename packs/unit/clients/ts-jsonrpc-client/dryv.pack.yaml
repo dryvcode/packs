@@ -8,8 +8,8 @@ source: templates
 
 info:
   title: TypeScript JSON-RPC Client
-  version: 0.1.0
-  description: Generates a typed TypeScript JSON-RPC client package — models, enums, one typed method per rpc Operation, typed failures and notification subscriptions — on the @dryvcode/jsonrpc-runtime package.
+  version: 0.2.0
+  description: Generates a typed TypeScript JSON-RPC client package — models, enums, one typed method per rpc Operation, typed failures and typed Event subscriptions — on the @dryvcode/jsonrpc-runtime package.
   purpose: clients
   summary: A typed JSON-RPC client over stdio or a local socket, with one method per rpc Operation and typed notifications.
   languages: [typescript]
@@ -45,10 +45,6 @@ selections:
 
   failures:
     subject: failure
-    scope: each
-
-  events:
-    subject: event
     scope: each
 
   operations:
@@ -104,12 +100,16 @@ templates:
     output:
       name: $(subject.name.kebab)
       symbol: $(subject.name.pascal)
+    imports:
+      - $ref: "#/templates/model"
+      - $ref: "#/templates/enum"
+      - $ref: "#/templates/record"
+      - $ref: "#/templates/composite"
 
-  event:
-    $ref: "#/selections/events"
+  events:
+    $ref: "#/selections/all-operations"
     output:
-      name: $(subject.name.kebab)
-      symbol: $(subject.name.camel)
+      name: events
     imports:
       - $ref: "#/templates/model"
       - $ref: "#/templates/enum"
@@ -136,7 +136,6 @@ templates:
     imports:
       - $ref: "#/templates/operation"
         members: true
-      - $ref: "#/templates/event"
 
   index:
     exports:
@@ -146,7 +145,7 @@ templates:
       - $ref: "#/templates/record"
       - $ref: "#/templates/composite"
       - $ref: "#/templates/failure"
-      - $ref: "#/templates/event"
+      - $ref: "#/templates/events"
 
 provides:
   operation.client:

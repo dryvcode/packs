@@ -1,24 +1,28 @@
 export {
   RpcClient,
   defineMethod,
-  defineNotification,
+  defineEvent,
   type CallOptions,
   type ClientOptions,
-  type NotificationEvent,
   type RpcMethod,
-  type RpcNotification,
+  type RpcEvent,
 } from "./client.ts";
 export { RpcError, RpcErrorCode, type RpcErrorData, type RpcErrorObject } from "./errors.ts";
-export { DEFAULT_MAX_LINE_BYTES, LineDecoder, encodeMessage, parseLine } from "./framing.ts";
+export { DEFAULT_MAX_LINE_BYTES, LineDecoder, encodeMessage, parseLine, parseLineStrict } from "./framing.ts";
 export {
+  AGENT_NAMESPACE,
   METHOD_CANCEL,
+  METHOD_EVENT,
   METHOD_INITIALIZE,
+  METHOD_INITIALIZED,
+  METHOD_PROGRESS,
   PROTOCOL_VERSION,
   type CancelParams,
   type InitializeParams,
   type InitializeResult,
-  type NotificationParams,
+  type EventParams,
   type PeerInfo,
+  type ProgressParams,
   type RpcId,
   type RpcMessage,
   type RpcParams,

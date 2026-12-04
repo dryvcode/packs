@@ -7,7 +7,7 @@ import type { Server } from "node:net";
 import { RpcClient, RpcError, RpcErrorCode, type Transport } from "@dryvcode/jsonrpc-runtime";
 import { MockServer } from "@dryvcode/jsonrpc-runtime/testing";
 
-import { DaemonClient, getUserProfileMethod, isUserNotFound, userCreated, type UserProfile } from "./out/src/index.ts";
+import { DaemonClient, getUserProfileMethod, isUserNotFound, userCreated, userNotFoundPayload, type UserProfile } from "./out/src/index.ts";
 import { getUserProfile } from "@fixture/rpc-client/operations/core/get-user-profile";
 import { userNotFoundCode } from "@fixture/rpc-client/failures/user-not-found";
 import { TOKEN, listen, options } from "./mock-daemon.ts";
@@ -57,13 +57,14 @@ test("transcript: the wire carries the contract's method names and named params"
   await client.touchUser({ id: "u1", reason: "test" });
   await client.ping();
   expect(sent).toEqual([
-    `{"jsonrpc":"2.0","id":1,"method":"rpc.initialize","params":{"protocolVersion":"1","clientInfo":{"name":"fixture","version":"1"},"capabilities":{},"token":"${TOKEN}"}}`,
+    `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol_version":"1","client":{"name":"fixture","version":"1"},"token":"${TOKEN}"}}`,
+    '{"jsonrpc":"2.0","method":"initialized"}',
     '{"jsonrpc":"2.0","id":2,"method":"users.get","params":{"id":"u1"}}',
     '{"jsonrpc":"2.0","id":3,"method":"users.touch","params":{"id":"u1","reason":"test"}}',
     '{"jsonrpc":"2.0","id":4,"method":"system.ping"}',
   ]);
   expect(getUserProfileMethod.method).toBe("users.get");
-  expect(userCreated.method).toBe("core.UserCreated");
+  expect(userCreated.name).toBe("UserCreated");
 });
 
 test("a typed call returns the typed result over a local socket", async () => {
@@ -79,14 +80,17 @@ test("a declared failure is a typed RpcError", async () => {
   expect(error).toBeInstanceOf(RpcError);
   expect(isUserNotFound(error)).toBe(true);
   expect((error as RpcError).failure).toBe(userNotFoundCode);
+  expect((error as RpcError).code).toBe(RpcErrorCode.Failure);
   expect((error as RpcError).payload).toBe("nope");
+  expect(userNotFoundPayload(error)).toBe("nope");
+  expect(userNotFoundPayload(new Error("x"))).toBeUndefined();
   expect(isUserNotFound(new Error("other"))).toBe(false);
 });
 
-test("notifications from an emitted Event reach typed subscribers", async () => {
+test("an emitted Event reaches typed subscribers as an event notification", async () => {
   const client = await viaSocket();
   const seen: string[] = [];
-  const off = client.onUserCreated((event) => seen.push(`${event.payload.id}:${event.payload.displayName}`));
+  const off = client.onUserCreated((payload) => seen.push(`${payload.id}:${payload.displayName}`));
   await client.touchUser({ id: "u9", reason: "r" });
   await new Promise((resolve) => setTimeout(resolve, 20));
   off();

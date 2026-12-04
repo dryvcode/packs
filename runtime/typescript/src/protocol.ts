@@ -1,11 +1,17 @@
-/** JSON-RPC 2.0 message shapes and the Dryv protocol constants. Named batches are not supported. */
+/** JSON-RPC 2.0 message shapes and constants of the Dryv protocol (dryv: docs/reference/rpc-protocol.md). */
 import type { RpcErrorObject } from "./errors.ts";
 
 export const PROTOCOL_VERSION = "1";
 
-/** Method names the protocol reserves. Contract methods cannot start with `rpc.`. */
-export const METHOD_INITIALIZE = "rpc.initialize";
-export const METHOD_CANCEL = "rpc.cancel";
+/** Protocol methods. `rpc.` is reserved by JSON-RPC and never used. */
+export const METHOD_INITIALIZE = "initialize";
+export const METHOD_INITIALIZED = "initialized";
+export const METHOD_CANCEL = "cancel";
+export const METHOD_EVENT = "event";
+export const METHOD_PROGRESS = "progress";
+
+/** The method namespace reserved for the agent port. */
+export const AGENT_NAMESPACE = "agent.";
 
 export type RpcId = string | number;
 export type RpcParams = Record<string, unknown>;
@@ -42,28 +48,35 @@ export interface PeerInfo {
   version: string;
 }
 
-/** What the client sends in `rpc.initialize`. `token` is the local auth token, when the server needs one. */
+/** What the client sends in `initialize`. */
 export interface InitializeParams {
-  protocolVersion: string;
-  clientInfo: PeerInfo;
-  capabilities: Record<string, unknown>;
+  protocol_version: string;
+  client: PeerInfo;
   token?: string;
 }
 
 export interface InitializeResult {
-  protocolVersion: string;
-  serverInfo: PeerInfo;
+  protocol_version: string;
+  daemon_version: string;
   capabilities: Record<string, unknown>;
 }
 
-/** Params of every server notification generated from an emitted Event. */
-export interface NotificationParams<T = unknown> {
-  /** The id of the request that caused the notification, when there was one. */
-  requestId?: RpcId;
+/** Params of the `event` notification. */
+export interface EventParams<T = unknown> {
+  /** The Event's registry name. */
+  event: string;
   payload: T;
 }
 
-/** Params of `rpc.cancel`. */
+/** Params of the `progress` notification. */
+export interface ProgressParams {
+  id: RpcId;
+  message?: string;
+  done?: number;
+  total?: number;
+}
+
+/** Params of `cancel`. */
 export interface CancelParams {
   id: RpcId;
 }

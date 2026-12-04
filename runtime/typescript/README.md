@@ -8,25 +8,25 @@ import { RpcClient } from "@dryvcode/jsonrpc-runtime";
 const client = RpcClient.stdio({ command: "dryvd", args: ["--stdio"], token });   // or: await RpcClient.socket("/run/user/1000/dryvd.sock")
 await client.initialize();
 const result = await client.call("files.get", { id }, { signal, timeoutMs: 5000 });
-client.subscribe("files.FileChanged", ({ payload, requestId }) => {});
+client.subscribe("files.FileChanged", (payload) => {});
 ```
 
-## Protocol as implemented
+## Protocol
 
-Until the protocol specification lands in Dryv's docs, this is the behaviour this runtime implements (see `docs/rpc-pack-open-questions.md` for the choices that are the owner's to confirm).
+This runtime implements the Dryv protocol, specified in dryv `docs/reference/rpc-protocol.md` (version `"1"`). Summary of what the client does:
 
-- **Framing.** One JSON object per line, UTF-8, terminated by `\n` (a trailing `\r` is tolerated, empty lines are ignored). A message never contains a raw newline. Default line limit 16 MiB. Same on stdio and sockets. Batches (arrays) are not supported.
-- **Messages.** JSON-RPC 2.0. Params are always a named object (or absent).
-- **Transports.** `StdioTransport` runs the daemon as a child process (closing stdin asks it to exit; it is killed after 2 s). `SocketTransport` connects to a Unix domain socket path or a Windows named pipe path (`\\.\pipe\name`). A `Transport` is just `send(line)`, `onLine`, `onClose`, `close`.
-- **Handshake.** The first call is `rpc.initialize` with `{ protocolVersion: "1", clientInfo, capabilities, token? }`. The result is `{ protocolVersion, serverInfo, capabilities }`; a different `protocolVersion` closes the connection with `RpcErrorCode.ProtocolMismatch`. Contract methods cannot start with `rpc.`, so these names never collide with them.
-- **Errors.** `error: { code, message, data? }`. A declared Dryv Failure uses code `1000` and `data: { failure: "<failure code>", payload? }`. Standard JSON-RPC codes are used for protocol errors. `RpcError` carries `code`, `message`, `data`, `failure`, `payload`, and `is(failureCode)`. Local errors use `-32001` (connection closed), `-32002` (timeout), `-32003` (protocol mismatch) and `-32800` (cancelled).
-- **Notifications.** Server notifications have `params: { requestId?, payload }`, where `requestId` is the request that caused them. `subscribe(method, handler)` returns an unsubscribe function; `subscribeAll` sees every method.
-- **Cancellation.** Aborting a call's `signal` (or its `timeoutMs`) rejects it locally and sends the notification `rpc.cancel` with `{ id }`. A late reply is ignored.
+- **Framing.** One JSON object per line, UTF-8, `\n` terminated. Default line limit 16 MiB. No batching.
+- **Transports.** `StdioTransport` runs the daemon as a child process (closing stdin asks it to exit; it is killed after 2 s). `SocketTransport` connects to a Unix socket or a Windows named pipe (`\\.\pipe\name`). A `Transport` is `send(line)`, `onLine`, `onClose`, `close`.
+- **Handshake.** `initialize` with `{ protocol_version, client, token? }`, then the notification `initialized`. A daemon answering another `protocol_version` closes the session (`RpcErrorCode.ProtocolMismatch`).
+- **Errors.** `RpcError` has `code`, `message`, `data`, `failure`, `payload` and `is(failureCode)`. Codes: `1000` declared Failure (`data.failure`, `data.payload`), `1001` cancelled, `1002` not available, `1003` unauthorized, `1004` not initialized, plus the JSON-RPC standard codes. Local-only codes: `-32001` connection closed, `-32002` timeout, `-32003` protocol mismatch.
+- **Events.** The notification `event` with `params: { event, payload }`. `subscribe(event, handler)` dispatches on `params.event`; `subscribeAll` sees every Event.
+- **Progress.** The notification `progress` `{ id, message?, done?, total? }` reaches the `onProgress` option of the call with that id.
+- **Cancellation.** Aborting a call's `signal` (or its `timeoutMs`) rejects it locally and sends the notification `cancel` `{ id }`. A late reply is ignored.
 - **Server to client requests.** Not supported: the client answers `-32601`.
 
 ## Testing helpers
 
-`@dryvcode/jsonrpc-runtime/testing` has `MockServer` (the protocol engine over handlers), `serveStdio` and `serveSocket`, for testing generated clients without a real daemon.
+`@dryvcode/jsonrpc-runtime/testing` has `MockServer` (the protocol engine over handlers, including the handshake, `1003`/`1004`/`1002` answers, events, progress and cancellation), `serveStdio`, `serveSocket`, the handlers of the shared fixture contract and `runTranscript`, which runs the language-neutral conformance transcripts in `runtime/transcripts`.
 
 ## Develop
 

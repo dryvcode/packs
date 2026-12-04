@@ -1,18 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import {
-  LineDecoder,
-  RpcClient,
-  RpcError,
-  RpcErrorCode,
-  defineMethod,
-  defineNotification,
-  encodeMessage,
-} from "../src/index.ts";
-import { MockServer, serveSocket, type MockHandler } from "../src/testing.ts";
+import { LineDecoder, RpcClient, RpcError, RpcErrorCode, defineEvent, defineMethod, encodeMessage } from "../src/index.ts";
+import { FIXTURE_TOKEN, runTranscript, serveSocket, type MockHandler, type Transcript } from "../src/testing.ts";
 
 const handlers: Record<string, MockHandler> = {
   "math.add": (params) => ({ sum: Number(params.a) + Number(params.b) }),
@@ -25,7 +17,12 @@ const handlers: Record<string, MockHandler> = {
       setTimeout(() => resolve({ done: true }), 5000).unref();
     }),
   "math.touch": (_params, context) => {
-    context.notify("math.touched", { id: "u1" });
+    context.emit("math.Touched", { id: "u1" });
+    return null;
+  },
+  "math.work": (_params, context) => {
+    context.progress({ message: "copying", done: 1, total: 2 });
+    context.progress({ done: 2, total: 2 });
     return null;
   },
 };
@@ -50,37 +47,14 @@ describe("framing", () => {
   });
 });
 
-describe("transcript against the mock server", () => {
-  async function transcript(sends: string[]): Promise<string[]> {
-    const out: string[] = [];
-    const server = new MockServer({ handlers, token: "t" }, (line) => out.push(line.trimEnd()));
-    for (const line of sends) await server.handleLine(line);
-    return out;
+describe("shared conformance transcripts against the mock daemon", () => {
+  const dir = join(import.meta.dir, "../../transcripts");
+  for (const file of readdirSync(dir).filter((name) => name.endsWith(".json"))) {
+    test(file, async () => {
+      const transcript = JSON.parse(readFileSync(join(dir, file), "utf8")) as Transcript;
+      expect(await runTranscript(transcript)).toBeUndefined();
+    });
   }
-
-  test("initialize, call, error, unknown method", async () => {
-    const out = await transcript([
-      '{"jsonrpc":"2.0","id":1,"method":"rpc.initialize","params":{"protocolVersion":"1","clientInfo":{"name":"t","version":"1"},"capabilities":{},"token":"t"}}',
-      '{"jsonrpc":"2.0","id":2,"method":"math.add","params":{"a":1,"b":2}}',
-      '{"jsonrpc":"2.0","id":3,"method":"math.fail","params":{}}',
-      '{"jsonrpc":"2.0","id":4,"method":"nope"}',
-      "not json",
-    ]);
-    expect(out).toEqual([
-      '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"1","serverInfo":{"name":"mock-daemon","version":"0.0.0"},"capabilities":{}}}',
-      '{"jsonrpc":"2.0","id":2,"result":{"sum":3}}',
-      '{"jsonrpc":"2.0","id":3,"error":{"code":1000,"message":"not found","data":{"failure":"user_not_found","payload":"u1"}}}',
-      '{"jsonrpc":"2.0","id":4,"error":{"code":-32601,"message":"method not found: nope"}}',
-      '{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}',
-    ]);
-  });
-
-  test("a wrong token is rejected", async () => {
-    const out = await transcript([
-      '{"jsonrpc":"2.0","id":1,"method":"rpc.initialize","params":{"protocolVersion":"1","token":"bad"}}',
-    ]);
-    expect(out[0]).toContain('"code":-32600');
-  });
 });
 
 describe("client over a local socket", () => {
@@ -93,7 +67,7 @@ describe("client over a local socket", () => {
     const dir = mkdtempSync(join(tmpdir(), "dryv-rpc-"));
     const path = join(dir, "d.sock");
     const server = await serveSocket(path, { handlers, token: "secret" });
-    const client = await RpcClient.socket(path, { token });
+    const client = await RpcClient.socket(path, token === undefined ? {} : { token });
     cleanups.push(() => {
       void client.close();
       server.close();
@@ -105,14 +79,26 @@ describe("client over a local socket", () => {
   test("handshake and typed call", async () => {
     const client = await connect("secret");
     const info = await client.initialize();
-    expect(info.serverInfo.name).toBe("mock-daemon");
+    expect(info.daemon_version).toBe("0.1.0");
+    expect(info.capabilities).toMatchObject({ events: true, cancel: true });
     const add = defineMethod<{ a: number; b: number }, { sum: number }>("math.add");
     expect(await client.call(add, { a: 2, b: 3 })).toEqual({ sum: 5 });
   });
 
-  test("a bad token rejects the handshake", async () => {
+  test("a bad token is unauthorized and the session closes", async () => {
     const client = await connect("wrong");
-    await expect(client.initialize()).rejects.toMatchObject({ code: RpcErrorCode.InvalidRequest });
+    await expect(client.initialize()).rejects.toMatchObject({ code: RpcErrorCode.Unauthorized });
+  });
+
+  test("a request before initialize is not initialized", async () => {
+    const client = await connect("secret");
+    await expect(client.call("math.add", { a: 1, b: 1 })).rejects.toMatchObject({ code: RpcErrorCode.NotInitialized });
+  });
+
+  test("agent methods are not available", async () => {
+    const client = await connect("secret");
+    await client.initialize();
+    await expect(client.call("agent.run", {})).rejects.toMatchObject({ code: RpcErrorCode.NotAvailable });
   });
 
   test("failures become RpcError with failure code and payload", async () => {
@@ -120,6 +106,7 @@ describe("client over a local socket", () => {
     await client.initialize();
     const error = await client.call("math.fail", {}).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(RpcError);
+    expect((error as RpcError).code).toBe(RpcErrorCode.Failure);
     expect((error as RpcError).is("user_not_found")).toBe(true);
     expect((error as RpcError).payload).toBe("u1");
   });
@@ -131,19 +118,27 @@ describe("client over a local socket", () => {
     expect(results.map((r) => r.sum)).toEqual([2, 4, 6, 8]);
   });
 
-  test("notifications reach subscribers, and unsubscribe stops them", async () => {
+  test("events reach subscribers by params.event, and unsubscribe stops them", async () => {
     const client = await connect("secret");
     await client.initialize();
-    const touched = defineNotification<{ id: string }>("math.touched");
+    const touched = defineEvent<{ id: string }>("math.Touched");
     const seen: string[] = [];
-    const off = client.subscribe(touched, (event) => seen.push(`${event.payload.id}@${event.requestId}`));
+    const all: string[] = [];
+    client.subscribeAll((event) => all.push(event));
+    const off = client.subscribe(touched, (payload) => seen.push(payload.id));
     await client.call("math.touch", {});
-    await new Promise((r) => setTimeout(r, 20));
     off();
     await client.call("math.touch", {});
-    await new Promise((r) => setTimeout(r, 20));
-    expect(seen).toHaveLength(1);
-    expect(seen[0]).toMatch(/^u1@\d+$/);
+    expect(seen).toEqual(["u1"]);
+    expect(all).toEqual(["math.Touched", "math.Touched"]);
+  });
+
+  test("progress notifications reach the call that owns them", async () => {
+    const client = await connect("secret");
+    await client.initialize();
+    const seen: unknown[] = [];
+    await client.call("math.work", {}, { onProgress: (p) => seen.push(p) });
+    expect(seen).toEqual([{ message: "copying", done: 1, total: 2 }, { done: 2, total: 2 }]);
   });
 
   test("aborting a call cancels it on both sides", async () => {
@@ -176,11 +171,11 @@ describe("client over stdio", () => {
     const client = RpcClient.stdio({
       command: process.execPath,
       args: [join(import.meta.dir, "mock-daemon.ts")],
-      token: "secret",
+      token: FIXTURE_TOKEN,
     });
     const info = await client.initialize();
-    expect(info.protocolVersion).toBe("1");
-    expect(await client.call("math.add", { a: 1, b: 1 })).toEqual({ sum: 2 });
+    expect(info.protocol_version).toBe("1");
+    expect(await client.call("system.ping")).toBeNull();
     const closed = new Promise<void>((resolve) => client.onClose(() => resolve()));
     await client.close();
     await closed;

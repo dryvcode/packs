@@ -6,8 +6,8 @@ Generates a typed TypeScript client for a daemon that speaks JSON-RPC (newline-d
 | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | schema, enum, record, composite | `src/models/*`, `src/enums/*`: interfaces and enums (same as `ts-api-client`)                            |
 | `rpc` Operation             | `src/operations/<group>/<operation>.ts`: `Params`/`Result` types, a method token and `operation(client, params, options?)` |
-| Failure                     | `src/failures/<failure>.ts`: the wire code and an `isFailure(error)` guard                                   |
-| Event                       | `src/events/<event>.ts`: a payload type and a notification token                                             |
+| Failure                     | `src/failures/<failure>.ts`: the wire code, `is<Failure>(error)` and a typed `<failure>Payload(error)`       |
+| emitted Events              | `src/events.ts`: a payload type and a token per Event in `operation.emissions` (only emitted Events)          |
 | all `rpc` Operations        | `src/client.ts`: the `client_class` with one method per Operation and one `on<Event>` per emitted Event      |
 | -                           | `src/index.ts`, `package.json`, `tsconfig.json`                                                              |
 
@@ -15,7 +15,7 @@ Generates a typed TypeScript client for a daemon that speaks JSON-RPC (newline-d
 import { DaemonClient, isUserNotFound } from "@acme/daemon-client";
 
 const client = await DaemonClient.stdio({ command: "dryvd", args: ["--stdio"], token });
-const off = client.onUserCreated(({ payload }) => console.log(payload.displayName));
+const off = client.onUserCreated((payload) => console.log(payload.displayName));
 try {
   const user = await client.getUserProfile({ id: "u1" }, { signal, timeoutMs: 5000 });
 } catch (error) {
@@ -31,8 +31,9 @@ await client.close();
 - Method name: `operation.facets.rpc.method` (the Engine fills in the default `<group>.<operation>`).
 - Params: the Operation `input`, always a named object; keys are the field names as written. An Operation without input sends no params.
 - Result: the Operation `output` (`void` when none; arrays keep their element type).
-- Errors: declared Failures arrive as `RpcError` with `error.failure` (the Failure `code`) and `error.payload`. `is<Failure>(error)` guards narrow them. The payload is typed `unknown`.
-- Notifications: one typed subscription for every Event an `rpc` Operation emits. The notification method is `<event group>.<event name>`; params are `{ requestId?, payload }`.
+- Errors: declared Failures arrive as `RpcError` with code `1000`, `error.failure` (the Failure `code`) and `error.payload`. `is<Failure>(error)` guards and `<failure>Payload(error)` accessors narrow them. The payload is typed from the Failure: a primitive or a referenced Enum, Record, Composite or Schema; a reference to a plain primitive property is `unknown` (the context does not resolve it).
+- Events: one typed subscription for every Event an `rpc` Operation emits (`operation.emissions`), dispatching on `params.event`, which is the Event's registry name. Events no `rpc` Operation emits get nothing.
+- Wire protocol: dryv `docs/reference/rpc-protocol.md`, implemented by the runtime.
 
 ## Inputs
 

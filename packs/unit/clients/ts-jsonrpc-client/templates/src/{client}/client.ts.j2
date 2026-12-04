@@ -4,16 +4,14 @@
 import {
   type CallOptions,
   type ClientOptions,
-  type NotificationEvent,
   type StdioOptions,
   RpcClient,
 } from "@dryvcode/jsonrpc-runtime";
 {%- for op in operations %}{% for dependency in file.dependencies if dependency.target.id == op.id %}
 import { {{ dependency.symbol }}, {% if op.input is not none %}type {{ op.name.pascal }}Params, {% endif %}type {{ op.name.pascal }}Result } from "{{ path_for(dependency) }}";
 {%- endfor %}{% endfor %}
-{%- for dependency in file.dependencies if dependency.template == 'event' %}
-import { {{ dependency.symbol }}, type {{ dependency.symbol[0] | upper }}{{ dependency.symbol[1:] }}Payload } from "{{ path_for(dependency) }}";
-{%- endfor %}
+
+import * as events from "{{ pack.inputs.package_name }}/events";
 
 /** Typed client for the daemon: one method per rpc Operation and one subscription per notification. */
 export class {{ pack.inputs.client_class }} {
@@ -47,9 +45,10 @@ export class {{ pack.inputs.client_class }} {
     return {{ op.name.camel }}(this.rpc, {% if op.input is not none %}params, {% endif %}options);
   }
 {% endfor %}
-{%- for dependency in file.dependencies if dependency.template == 'event' %}
-  /** Subscribes to the `{{ dependency.symbol }}` notification. Returns an unsubscribe function. */
-  on{{ dependency.symbol[0] | upper }}{{ dependency.symbol[1:] }}(handler: (event: NotificationEvent<{{ dependency.symbol[0] | upper }}{{ dependency.symbol[1:] }}Payload>) => void): () => void {
-    return this.rpc.subscribe({{ dependency.symbol }}, handler);
+{%- set seen = namespace(names=[]) %}
+{%- for op in operations %}{% for emission in op.emissions %}{% if emission.event.name.qualified not in seen.names %}{% set seen.names = seen.names + [emission.event.name.qualified] %}
+  /** Subscribes to the `{{ emission.event.name.qualified }}` event. Returns an unsubscribe function. */
+  on{{ emission.event.name.pascal }}(handler: (payload: events.{{ emission.event.name.pascal }}Payload) => void): () => void {
+    return this.rpc.subscribe(events.{{ emission.event.name.camel }}, handler);
   }
-{% endfor %}}
+{% endif %}{% endfor %}{% endfor %}}

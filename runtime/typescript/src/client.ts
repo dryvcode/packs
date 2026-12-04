@@ -2,15 +2,19 @@ import { RpcError, RpcErrorCode, type RpcErrorObject } from "./errors.ts";
 import { encodeMessage, parseLine } from "./framing.ts";
 import {
   METHOD_CANCEL,
+  METHOD_EVENT,
   METHOD_INITIALIZE,
+  METHOD_INITIALIZED,
+  METHOD_PROGRESS,
   PROTOCOL_VERSION,
   isRecord,
   isResponse,
   type CancelParams,
   type InitializeParams,
   type InitializeResult,
-  type NotificationParams,
+  type EventParams,
   type PeerInfo,
+  type ProgressParams,
   type RpcId,
   type RpcParams,
 } from "./protocol.ts";
@@ -25,9 +29,10 @@ export interface RpcMethod<Params, Result> {
   readonly types?: { params: Params; result: Result };
 }
 
-/** A typed notification token. Generated code exports one per Event. */
-export interface RpcNotification<Payload> {
-  readonly method: string;
+/** A typed Event token. Generated code exports one per emitted Event. */
+export interface RpcEvent<Payload> {
+  /** The Event's registry name, as sent in `params.event`. */
+  readonly name: string;
   readonly types?: { payload: Payload };
 }
 
@@ -35,8 +40,8 @@ export function defineMethod<Params, Result>(method: string): RpcMethod<Params, 
   return { method };
 }
 
-export function defineNotification<Payload>(method: string): RpcNotification<Payload> {
-  return { method };
+export function defineEvent<Payload>(name: string): RpcEvent<Payload> {
+  return { name };
 }
 
 export interface CallOptions {
@@ -44,35 +49,31 @@ export interface CallOptions {
   signal?: AbortSignal;
   /** Rejects with `RpcErrorCode.Timeout` and sends `rpc.cancel` after this many milliseconds. */
   timeoutMs?: number;
+  /** Receives `progress` notifications for this request. */
+  onProgress?: (progress: Omit<ProgressParams, "id">) => void;
 }
 
 export interface ClientOptions {
   clientInfo?: PeerInfo;
   /** The local auth token the daemon expects in the handshake. */
   token?: string;
-  capabilities?: Record<string, unknown>;
-}
-
-/** What a notification handler receives. */
-export interface NotificationEvent<Payload> {
-  payload: Payload;
-  requestId?: RpcId;
 }
 
 interface Pending {
   resolve: (value: unknown) => void;
   reject: (error: RpcError) => void;
   cleanup: () => void;
+  onProgress?: (progress: Omit<ProgressParams, "id">) => void;
 }
 
-type Handler = (params: NotificationParams) => void;
+type Handler = (payload: unknown) => void;
 
 /** JSON-RPC client over any line transport. Create with `RpcClient.stdio` or `RpcClient.socket`, then `initialize()`. */
 export class RpcClient {
   private nextId = 1;
   private readonly pending = new Map<RpcId, Pending>();
   private readonly handlers = new Map<string, Set<Handler>>();
-  private readonly anyHandlers = new Set<(method: string, params: NotificationParams) => void>();
+  private readonly anyHandlers = new Set<(event: string, payload: unknown) => void>();
   private closedError: RpcError | undefined;
   private readonly closeListeners = new Set<(error?: Error) => void>();
   private serverResult: InitializeResult | undefined;
@@ -86,11 +87,10 @@ export class RpcClient {
   }
 
   static stdio(options: StdioOptions & ClientOptions): RpcClient {
-    const { clientInfo, token, capabilities, ...stdio } = options;
+    const { clientInfo, token, ...stdio } = options;
     return new RpcClient(new StdioTransport(stdio), {
       ...(clientInfo === undefined ? {} : { clientInfo }),
       ...(token === undefined ? {} : { token }),
-      ...(capabilities === undefined ? {} : { capabilities }),
     });
   }
 
@@ -106,20 +106,20 @@ export class RpcClient {
   /** Performs the `rpc.initialize` handshake. Call once, before any other call. */
   async initialize(): Promise<InitializeResult> {
     const params: InitializeParams = {
-      protocolVersion: PROTOCOL_VERSION,
-      clientInfo: this.options.clientInfo ?? { name: "dryv-jsonrpc-client", version: "0.1.0" },
-      capabilities: this.options.capabilities ?? {},
+      protocol_version: PROTOCOL_VERSION,
+      client: this.options.clientInfo ?? { name: "dryv-jsonrpc-client", version: "0.1.0" },
       ...(this.options.token === undefined ? {} : { token: this.options.token }),
     };
     const result = (await this.request(METHOD_INITIALIZE, params as unknown as RpcParams)) as InitializeResult;
-    if (!isRecord(result) || result.protocolVersion !== PROTOCOL_VERSION) {
+    if (!isRecord(result) || result.protocol_version !== PROTOCOL_VERSION) {
       await this.close();
       throw new RpcError(
         RpcErrorCode.ProtocolMismatch,
-        `server speaks protocol ${String(isRecord(result) ? result.protocolVersion : undefined)}, client speaks ${PROTOCOL_VERSION}`,
+        `daemon speaks protocol ${String(isRecord(result) ? result.protocol_version : undefined)}, client speaks ${PROTOCOL_VERSION}`,
       );
     }
     this.serverResult = result;
+    this.notify(METHOD_INITIALIZED);
     return result;
   }
 
@@ -138,17 +138,10 @@ export class RpcClient {
     this.send({ jsonrpc: "2.0", method, ...(params === undefined ? {} : { params }) });
   }
 
-  /** Subscribes to one server notification. Returns an unsubscribe function. */
-  subscribe<Payload>(
-    notification: RpcNotification<Payload> | string,
-    handler: (event: NotificationEvent<Payload>) => void,
-  ): () => void {
-    const name = typeof notification === "string" ? notification : notification.method;
-    const wrapped: Handler = (params) =>
-      handler({
-        payload: params.payload as Payload,
-        ...(params.requestId === undefined ? {} : { requestId: params.requestId }),
-      });
+  /** Subscribes to one Event (the `event` notification with this `params.event`). Returns an unsubscribe function. */
+  subscribe<Payload>(event: RpcEvent<Payload> | string, handler: (payload: Payload) => void): () => void {
+    const name = typeof event === "string" ? event : event.name;
+    const wrapped: Handler = (payload) => handler(payload as Payload);
     let set = this.handlers.get(name);
     if (!set) this.handlers.set(name, (set = new Set()));
     set.add(wrapped);
@@ -157,8 +150,8 @@ export class RpcClient {
     };
   }
 
-  /** Subscribes to every notification, including ones this client has no token for. */
-  subscribeAll(handler: (method: string, params: NotificationParams) => void): () => void {
+  /** Subscribes to every Event, including ones this client has no token for. */
+  subscribeAll(handler: (event: string, payload: unknown) => void): () => void {
     this.anyHandlers.add(handler);
     return () => {
       this.anyHandlers.delete(handler);
@@ -179,7 +172,7 @@ export class RpcClient {
 
   private request(method: string, params: RpcParams | undefined, options: CallOptions = {}): Promise<unknown> {
     if (this.closedError) return Promise.reject(this.closedError);
-    const { signal, timeoutMs } = options;
+    const { signal, timeoutMs, onProgress } = options;
     if (signal?.aborted) {
       return Promise.reject(new RpcError(RpcErrorCode.Cancelled, `${method} was cancelled`));
     }
@@ -191,7 +184,7 @@ export class RpcClient {
         if (timer !== undefined) clearTimeout(timer);
         signal?.removeEventListener("abort", abort);
       };
-      this.pending.set(id, { resolve, reject, cleanup });
+      this.pending.set(id, { resolve, reject, cleanup, ...(onProgress === undefined ? {} : { onProgress }) });
       signal?.addEventListener("abort", abort, { once: true });
       if (timeoutMs !== undefined) {
         timer = setTimeout(
@@ -255,9 +248,16 @@ export class RpcClient {
       });
       return;
     }
-    const params = (isRecord(message.params) ? message.params : { payload: undefined }) as unknown as NotificationParams;
-    for (const handler of this.handlers.get(method) ?? []) handler(params);
-    for (const handler of this.anyHandlers) handler(method, params);
+    const params = isRecord(message.params) ? message.params : {};
+    if (method === METHOD_EVENT) {
+      const name = params.event;
+      if (typeof name !== "string") return;
+      for (const handler of this.handlers.get(name) ?? []) handler(params.payload);
+      for (const handler of this.anyHandlers) handler(name, params.payload);
+    } else if (method === METHOD_PROGRESS) {
+      const { id, ...rest } = params as unknown as ProgressParams;
+      this.pending.get(id)?.onProgress?.(rest);
+    }
   }
 
   private handleClose(error?: Error): void {
