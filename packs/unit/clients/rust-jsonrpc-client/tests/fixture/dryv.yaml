@@ -1,0 +1,17 @@
+version: dryv/v1alpha1
+sources:
+  authoring:
+    main: { type: ir, path: dryv.ir.yaml }
+  packs:
+    local: { path: packs }
+destinations:
+  client: { path: client }
+authoring:
+  source: { $ref: "#/sources/authoring/main" }
+packs:
+  rust-client:
+    source: { $ref: "#/sources/packs/local", path: unit/clients/rust-jsonrpc-client }
+    destination: { $ref: "#/destinations/client" }
+    inputs:
+      crate_name: fixture_client
+      runtime_dependency: '{ path = "../runtime/rust" }'
