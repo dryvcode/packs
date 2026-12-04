@@ -61,6 +61,22 @@ export const {{ file.symbol }}: ContractExample = contractExample({
   ],
   invariants: [
 {%- for invariant in schema.invariants %}{% if not invariant.form.is.opaque %}
+{%- if invariant.form.is.any_of_all or invariant.form.is.all_of_any %}
+    {
+      any: false,
+      comparisons: [],
+      groups: [
+{%- for group in invariant.form.groups %}
+        [
+{%- for comparison in group.comparisons %}
+          { left: {{ operand(comparison.left) }}, operator: {{ comparison.operator | tojson }}, right: {{ operand(comparison.right) }} },
+{%- endfor %}
+        ],
+{%- endfor %}
+      ],
+      groupsAreAlternatives: {{ invariant.form.is.any_of_all | tojson }},
+    },
+{%- else %}
     {
       any: {{ invariant.form.is.any | tojson }},
       comparisons: [
@@ -69,6 +85,15 @@ export const {{ file.symbol }}: ContractExample = contractExample({
 {%- endfor %}
       ],
     },
+{%- endif %}
 {%- endif %}{% endfor %}
   ],
+{%- if schema.example is not none %}
+  /** One valid value derived from the contract (rule-aware); preferred over the generic builder. */
+  sample: {
+{%- for field in schema.fields %}{% if field.name.raw in schema.example %}
+    {{ field.name.camel | tojson }}: {{ schema.example[field.name.raw] | tojson }},
+{%- endif %}{% endfor %}
+  },
+{%- endif %}
 });

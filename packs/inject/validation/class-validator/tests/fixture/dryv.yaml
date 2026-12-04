@@ -27,3 +27,6 @@ packs:
     bind:
       property.enum.types: { $ref: "#/packs/types" }
       property.types: { $ref: "#/packs/types" }
+    destinations:
+      test:
+        $ref: "#/destinations/out"

@@ -168,20 +168,31 @@
 {{ js_operand(comparison.left) }} {% if nullish %}{{ '==' if comparison.operator == 'equal' else '!=' }}{% else %}{{ js_operator(comparison.operator) }}{% endif %} {{ js_operand(comparison.right) }}
 {%- endmacro -%}
 {%- macro predicate(invariant) -%}
+{%- if invariant.form.is.any_of_all or invariant.form.is.all_of_any -%}
+{%- set inner = ' && ' if invariant.form.is.any_of_all else ' || ' -%}
+{%- set outer = ' || ' if invariant.form.is.any_of_all else ' && ' -%}
+{%- for group in invariant.form.groups -%}({% for comparison in group.comparisons %}{{ js_comparison(comparison) }}{% if not loop.last %}{{ inner }}{% endif %}{% endfor %}){% if not loop.last %}{{ outer }}{% endif %}{%- endfor -%}
+{%- else -%}
 {%- for comparison in invariant.form.comparisons -%}{{ js_comparison(comparison) }}{% if not loop.last %}{% if invariant.form.is.all %} && {% else %} || {% endif %}{% endif %}{%- endfor -%}
+{%- endif -%}
 {%- endmacro -%}
 
 {#- Invariants attach to the first field their first comparison reads. -#}
-{%- macro invariant_decorators(schema, field) -%}
-{%- for invariant in schema.invariants -%}
-{%- if not invariant.form.is.opaque -%}
-{%- for comparison in invariant.form.comparisons -%}
-{%- if loop.first and comparison.left.is.field and comparison.left.field.raw == field.name.raw %}
+{%- macro decorator(invariant, first, field) -%}
+{%- if first.left.is.field and first.left.field.raw == field.name.raw %}
   @Satisfies<{{ file.symbol }}>((object) => {{ predicate(invariant) }}, {
     message: {{ (invariant.message or invariant.name.title) | tojson }},
   })
 {%- endif -%}
-{%- endfor -%}
+{%- endmacro -%}
+{%- macro invariant_decorators(schema, field) -%}
+{%- for invariant in schema.invariants -%}
+{%- if not invariant.form.is.opaque -%}
+{%- if invariant.form.is.any_of_all or invariant.form.is.all_of_any -%}
+{%- for group in invariant.form.groups -%}{%- if loop.first -%}{%- for first in group.comparisons -%}{%- if loop.first -%}{{ decorator(invariant, first, field) }}{%- endif -%}{%- endfor -%}{%- endif -%}{%- endfor -%}
+{%- else -%}
+{%- for first in invariant.form.comparisons -%}{%- if loop.first -%}{{ decorator(invariant, first, field) }}{%- endif -%}{%- endfor -%}
+{%- endif -%}
 {%- endif -%}
 {%- endfor -%}
 {%- endmacro -%}

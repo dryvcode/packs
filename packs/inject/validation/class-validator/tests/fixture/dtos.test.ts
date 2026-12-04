@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 
-import { RegisterRequestDto } from "./out/accounts/dto/register-request.dto.ts";
+import { RegisterRequestDto } from "./out/accounts/schema/dto/register-request.dto.ts";
 
 const valid = {
   firstName: "Ada",
@@ -69,5 +69,42 @@ describe("generated class-validator DTOs", () => {
     expect(errors.map((error) => [error.property, error.constraints])).toEqual([
       ["confirmPassword", { satisfies: "Passwords must match" }],
     ]);
+  });
+});
+
+import { buildExample, contractExample } from "./out/common/schema/dto/testing/examples.ts";
+
+describe("contract examples", () => {
+  const shape = {
+    name: "Window",
+    fields: [
+      { name: "from", optional: false, nullable: true, spec: { kind: "number" as const } },
+      { name: "until", optional: false, nullable: true, spec: { kind: "number" as const } },
+    ],
+    invariants: [],
+  };
+
+  test("prefers the authored sample and falls back to the builder when it is absent", () => {
+    expect(contractExample({ ...shape, sample: { from: 5, until: 9 } }).valid()).toEqual({ from: 5, until: 9 });
+    expect(buildExample(shape)).toEqual({ from: 1, until: 1 });
+  });
+
+  test("builds a value for a rule of alternative groups (any-of-all)", () => {
+    const rule = {
+      any: false,
+      comparisons: [],
+      groupsAreAlternatives: true,
+      groups: [
+        [
+          { left: { field: "from" }, operator: "equal" as const, right: { literal: null } },
+          { left: { field: "until" }, operator: "equal" as const, right: { literal: null } },
+        ],
+        [
+          { left: { field: "from" }, operator: "less-than" as const, right: { field: "until" } },
+        ],
+      ],
+    };
+    const value = buildExample({ ...shape, invariants: [rule] });
+    expect(value.from === null && value.until === null).toBe(true);
   });
 });

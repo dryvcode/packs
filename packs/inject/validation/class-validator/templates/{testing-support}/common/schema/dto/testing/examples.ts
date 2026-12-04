@@ -51,12 +51,20 @@ export interface Comparison {
 export interface Invariant {
   any: boolean;
   comparisons: readonly Comparison[];
+  /**
+   * Two-level rules. With `groupsAreAlternatives` one group must hold (each needs all of its
+   * comparisons); otherwise every group must hold (each needs one of its comparisons).
+   */
+  groups?: readonly (readonly Comparison[])[];
+  groupsAreAlternatives?: boolean;
 }
 
 export interface SchemaExample {
   name: string;
   fields: readonly FieldEntry[];
   invariants: readonly Invariant[];
+  /** A valid value from the contract (Dryv `schema.example`); used as is when present. */
+  sample?: Record<string, unknown>;
 }
 
 export interface Violation {
@@ -247,6 +255,7 @@ function satisfy(
 
 /** A valid example: every field present (optional ones too), nested to a bounded depth. */
 export function buildExample(example: SchemaExample, depth = 0): Record<string, unknown> {
+  if (example.sample !== undefined) return structuredClone(example.sample);
   const object: Record<string, unknown> = {};
   for (const entry of example.fields) {
     if (entry.optional && (depth >= MAX_DEPTH || entry.spec.kind === "schema")) continue;
@@ -255,6 +264,10 @@ export function buildExample(example: SchemaExample, depth = 0): Record<string, 
   const specs = new Map(example.fields.map((entry) => [entry.name, entry.spec] as const));
   const nullable = new Set(example.fields.filter((entry) => entry.nullable).map((entry) => entry.name));
   for (const invariant of example.invariants) {
+    if (invariant.groups !== undefined) {
+      for (const comparison of chooseFromGroups(invariant, object, nullable)) satisfy(comparison, object, specs);
+      continue;
+    }
     const comparisons = invariant.any
       ? achievable(invariant.comparisons, object, nullable)
       : invariant.comparisons;
@@ -281,6 +294,22 @@ function achievable(
       return !needsNull || nullable.has(comparison.left.field);
     }) ?? comparisons[0];
   return choice ? [choice] : [];
+}
+
+/** The comparisons an example must satisfy for a two-level rule. */
+function chooseFromGroups(
+  invariant: Invariant,
+  object: Record<string, unknown>,
+  nullable: ReadonlySet<string>,
+): Comparison[] {
+  const groups = invariant.groups ?? [];
+  if (invariant.groupsAreAlternatives) {
+    const reachable = groups.find((group) =>
+      group.every((comparison) => achievable([comparison], object, nullable)[0] === comparison),
+    );
+    return [...(reachable ?? groups[0] ?? [])];
+  }
+  return groups.flatMap((group) => achievable(group, object, nullable));
 }
 
 function without(object: Record<string, unknown>, field: string): Record<string, unknown> {

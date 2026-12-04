@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Contract examples start from Dryv's `schema.example` when it is not null, and fall back to the generic builder only when it is.
+- Understand the two-level invariant forms `any-of-all` and `all-of-any`: validated by the DTO and honoured by the example builder. Forms the pack still does not know stay opaque, so no empty placeholder entries are written.
+- Test fixture maps the `test` output slot and imports the DTO from the `schema/` layout.
+
 ## 0.7.0
 
 - Examples, specs and the shared test helper write to a new `test` output slot.
