@@ -11,10 +11,6 @@
     "packs/inject/persistence/mongoose/templates/{index}/index.ts.j2",
     "packs/inject/validation/joi/templates/{index}/index.ts.j2"
   ],
-  "templates/typescript/export-index.ts.hbs": [
-    "packs/inject/backend/nestjs/templates/{feature-index}/index.ts.hbs",
-    "packs/inject/backend/nestjs/templates/{root-index}/index.ts.hbs"
-  ],
   "templates/rust/serde-enum.rs.j2": [
     "packs/unit/backend/axum-backend/templates/src/models/{enum}/$(name).rs.j2",
     "packs/unit/clients/rust-client-sdk/templates/src/models/{enum}/$(name).rs.j2",
