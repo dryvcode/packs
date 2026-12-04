@@ -16,6 +16,7 @@
  * shared/fixtures/manifest.json.
  *
  * DRYV_API_URL defaults to http://127.0.0.1:8750.
+ * Checks receive DRYV_PACK_TEST_CLI and DRYV_PACK_TEST_API to re-run the CLI in the project.
  * DRYV_CLI may point at a local current CLI, for example:
  *   bun ../dryv/source/apps/cli/bin/dryv.ts
  */
@@ -169,6 +170,9 @@ async function main(): Promise<number> {
 
     const trusted = run([...CLI, "trust", "--yes"], project);
     const generated = trusted === 0 ? run([...CLI, "generate", "--yes", "--api", API_URL], project) : trusted;
+    // Checks may re-run the CLI (for example to prove regeneration is deterministic).
+    process.env.DRYV_PACK_TEST_CLI = CLI.join(" ");
+    process.env.DRYV_PACK_TEST_API = API_URL;
     const checked = generated === 0 ? run(["bash", checks], project) : generated;
 
     if (checked === 0) {

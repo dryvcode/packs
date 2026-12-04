@@ -5,6 +5,7 @@
     "packs/inject/types/typescript/templates/{enum}/schema/enum/$(name).enum.ts.j2",
     "packs/unit/clients/next-api-bridge/templates/src/types/enums/{enum}/$(name).ts.j2",
     "packs/unit/clients/ts-api-client/templates/src/enums/{enum}/$(name).ts.j2",
+    "packs/unit/clients/ts-jsonrpc-client/templates/src/enums/{enum}/$(name).ts.j2",
     "packs/unit/frontend/nextjs-app/templates/src/lib/types/{enum}/$(name).enum.ts.j2"
   ],
   "templates/typescript/export-index.ts.j2": [
@@ -290,10 +291,28 @@
     "packs/unit/validation/swift-codable-validation/templates/.gitignore",
     "packs/unit/validation/symfony-validator-dtos/templates/.gitignore",
     "packs/unit/validation/validator-dtos/templates/.gitignore",
-    "packs/unit/validation/yojson-validation/templates/.gitignore"
+    "packs/unit/validation/yojson-validation/templates/.gitignore",
+    "packs/unit/clients/ts-jsonrpc-client/templates/.gitignore"
   ],
   "templates/typescript/geo-json.ts": [
     "packs/inject/backend/nestjs/tests/fixture/fixture-packs/entity-types/templates/geo-json.ts",
-    "packs/unit/clients/ts-api-client/templates/src/geo-json.ts"
+    "packs/unit/clients/ts-api-client/templates/src/geo-json.ts",
+    "packs/unit/clients/ts-jsonrpc-client/templates/src/geo-json.ts"
+  ],
+  "templates/typescript/api-model.ts.j2": [
+    "packs/unit/clients/ts-api-client/templates/src/models/{model}/$(name).ts.j2",
+    "packs/unit/clients/ts-jsonrpc-client/templates/src/models/{model}/$(name).ts.j2"
+  ],
+  "templates/typescript/api-record.ts.j2": [
+    "packs/unit/clients/ts-api-client/templates/src/models/{record}/$(name).ts.j2",
+    "packs/unit/clients/ts-jsonrpc-client/templates/src/models/{record}/$(name).ts.j2"
+  ],
+  "templates/typescript/api-composite.ts.j2": [
+    "packs/unit/clients/ts-api-client/templates/src/models/{composite}/$(name).ts.j2",
+    "packs/unit/clients/ts-jsonrpc-client/templates/src/models/{composite}/$(name).ts.j2"
+  ],
+  "templates/typescript/api-tsconfig.json": [
+    "packs/unit/clients/ts-api-client/templates/tsconfig.json",
+    "packs/unit/clients/ts-jsonrpc-client/templates/tsconfig.json"
   ]
 }

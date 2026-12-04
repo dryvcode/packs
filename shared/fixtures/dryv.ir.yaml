@@ -1008,6 +1008,48 @@ operations:
       http:
         method: GET
         path: /form-users/detail
+  rpc.GetUserProfile:
+    group: { $ref: "#/groups/core" }
+    feature: { $ref: "#/features/core.UserManagement" }
+    role: detail
+    description: Read one user over JSON-RPC.
+    failures:
+      - $ref: "#/failures/UserNotFound"
+    input:
+      fields:
+        - name: id
+          value: { $ref: "#/properties/primitives/UserId" }
+    output:
+      value: { $ref: "#/schemas/UserProfile" }
+    facets:
+      rpc:
+        method: users.get
+  rpc.TouchUser:
+    group: { $ref: "#/groups/core" }
+    feature: { $ref: "#/features/core.UserManagement" }
+    role: action
+    description: Mark a user changed; clients get a notification.
+    failures:
+      - $ref: "#/failures/UserNotFound"
+    emits:
+      - $ref: "#/events/UserCreated"
+    input:
+      fields:
+        - name: id
+          value: { $ref: "#/properties/primitives/UserId" }
+        - name: reason
+          value: { $ref: "#/properties/primitives/DisplayName" }
+    facets:
+      rpc:
+        method: users.touch
+  rpc.Ping:
+    group: { $ref: "#/groups/core" }
+    feature: { $ref: "#/features/core.UserManagement" }
+    role: action
+    description: Liveness check with no params and no result.
+    facets:
+      rpc:
+        method: system.ping
 views:
   UsersView:
     group:

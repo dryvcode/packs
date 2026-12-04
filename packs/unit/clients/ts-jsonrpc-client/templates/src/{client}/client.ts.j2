@@ -1,0 +1,55 @@
+{%- macro path_for(dependency) -%}
+{{ (dependency.path.prefixed or pack.inputs.package_name ~ "/" ~ (dependency.path.pack | replace("src/", ""))) | replace(".ts", "") }}
+{%- endmacro -%}
+import {
+  type CallOptions,
+  type ClientOptions,
+  type NotificationEvent,
+  type StdioOptions,
+  RpcClient,
+} from "@dryvcode/jsonrpc-runtime";
+{%- for op in operations %}{% for dependency in file.dependencies if dependency.target.id == op.id %}
+import { {{ dependency.symbol }}, {% if op.input is not none %}type {{ op.name.pascal }}Params, {% endif %}type {{ op.name.pascal }}Result } from "{{ path_for(dependency) }}";
+{%- endfor %}{% endfor %}
+{%- for dependency in file.dependencies if dependency.template == 'event' %}
+import { {{ dependency.symbol }}, type {{ dependency.symbol[0] | upper }}{{ dependency.symbol[1:] }}Payload } from "{{ path_for(dependency) }}";
+{%- endfor %}
+
+/** Typed client for the daemon: one method per rpc Operation and one subscription per notification. */
+export class {{ pack.inputs.client_class }} {
+  constructor(readonly rpc: RpcClient) {}
+
+  /** Starts the daemon as a child process, performs the handshake and returns the client. */
+  static async stdio(options: StdioOptions & ClientOptions): Promise<{{ pack.inputs.client_class }}> {
+    const rpc = RpcClient.stdio(options);
+    await rpc.initialize();
+    return new {{ pack.inputs.client_class }}(rpc);
+  }
+
+  /** Connects to a Unix socket or Windows named pipe, performs the handshake and returns the client. */
+  static async socket(path: string, options: ClientOptions = {}): Promise<{{ pack.inputs.client_class }}> {
+    const rpc = await RpcClient.socket(path, options);
+    await rpc.initialize();
+    return new {{ pack.inputs.client_class }}(rpc);
+  }
+
+  close(): Promise<void> {
+    return this.rpc.close();
+  }
+{% for op in operations %}
+  /** `{{ op.facets.rpc.method }}`: {{ op.description or op.name.title }} */
+  {{ op.name.camel }}(
+{%- if op.input is not none %}
+    params: {{ op.name.pascal }}Params,
+{%- endif %}
+    options?: CallOptions,
+  ): Promise<{{ op.name.pascal }}Result> {
+    return {{ op.name.camel }}(this.rpc, {% if op.input is not none %}params, {% endif %}options);
+  }
+{% endfor %}
+{%- for dependency in file.dependencies if dependency.template == 'event' %}
+  /** Subscribes to the `{{ dependency.symbol }}` notification. Returns an unsubscribe function. */
+  on{{ dependency.symbol[0] | upper }}{{ dependency.symbol[1:] }}(handler: (event: NotificationEvent<{{ dependency.symbol[0] | upper }}{{ dependency.symbol[1:] }}Payload>) => void): () => void {
+    return this.rpc.subscribe({{ dependency.symbol }}, handler);
+  }
+{% endfor %}}

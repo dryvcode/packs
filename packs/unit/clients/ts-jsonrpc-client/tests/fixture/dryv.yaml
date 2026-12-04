@@ -1,0 +1,24 @@
+version: dryv/v1alpha1
+sources:
+  authoring:
+    main:
+      type: ir
+      path: dryv.ir.yaml
+  packs:
+    local:
+      path: packs
+destinations:
+  out:
+    path: out
+authoring:
+  source:
+    $ref: "#/sources/authoring/main"
+packs:
+  rpc:
+    source: { $ref: "#/sources/packs/local", path: unit/clients/ts-jsonrpc-client }
+    destination:
+      $ref: "#/destinations/out"
+    inputs:
+      package_name: "@fixture/rpc-client"
+      package_private: true
+      client_class: DaemonClient

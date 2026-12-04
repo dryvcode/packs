@@ -1,0 +1,9 @@
+import { RpcError } from "@dryvcode/jsonrpc-runtime";
+
+/** The wire code of the `{{ failure.name.raw }}` failure (`error.data.failure`). */
+export const {{ failure.name.camel }}Code = {{ failure.code | tojson }};
+
+/** True when the error is the declared `{{ failure.name.raw }}` failure. */
+export function is{{ file.symbol }}(error: unknown): error is RpcError {
+  return error instanceof RpcError && error.is({{ failure.name.camel }}Code);
+}

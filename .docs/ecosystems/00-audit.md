@@ -87,6 +87,7 @@ Clients:
 - [x] `unit/clients/scala-client-sdk`
 - [x] `unit/clients/swift-client-sdk`
 - [x] `unit/clients/ts-api-client`
+- [x] `unit/clients/ts-jsonrpc-client`
 
 Persistence:
 
@@ -173,6 +174,7 @@ Dart/Flutter is represented strongly for clients and frontend projects, but is n
 - schema validation → `zod`, `joi`
 - HTTP backends → `fastapi-backend`, `nestjs`, `axum-backend`, `jakarta-rest-backend`, `go-net-http-backend`, `aspnet-core-backend`, `symfony-backend`, `vapor-backend`, `ktor-backend`, `sinatra-backend`, `phoenix-backend`, `crow-backend`, `http4s-backend`, `reitit-backend`
 - HTTP SDKs → `ts-api-client`, `dart-client-sdk`, `go-client-sdk`, `rust-client-sdk`, `java-client-sdk`, `csharp-client-sdk`, `python-client-sdk`, `php-client-sdk`, `swift-client-sdk`, `kotlin-client-sdk`, `ruby-client-sdk`, `elixir-client-sdk`, `cpp-client-sdk`, `scala-client-sdk`, `clojure-client-sdk`
+- JSON-RPC clients → `ts-jsonrpc-client` (on the `runtime/typescript` package)
 - existing-project UI → `react-crud-forms`
 - complete frontend app → `nextjs-app`, `flutter-app`, `react-native-app`
 - framework bridge client → `next-api-bridge`, `flutter-api-bridge`
