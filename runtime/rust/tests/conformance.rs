@@ -56,6 +56,10 @@ async fn run_transcript(path: PathBuf) {
                 .unwrap()
                 .unwrap();
             let got: Value = serde_json::from_str(&got.expect("daemon closed early")).unwrap();
+            let mut got = got;
+            if step["recv"]["error"]["message"] == "*" && got["error"].is_object() {
+                got["error"]["message"] = json!("*");
+            }
             assert_eq!(got, step["recv"], "{}: step {index}", path.display());
         }
     }

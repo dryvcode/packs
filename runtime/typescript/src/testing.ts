@@ -211,7 +211,7 @@ export async function runTranscript(transcript: Transcript, options: MockServerO
     } else {
       const got = received.shift();
       if (got === undefined) return `step ${index}: expected a message, got none`;
-      if (JSON.stringify(sorted(JSON.parse(got))) !== JSON.stringify(sorted(step.recv))) {
+      if (JSON.stringify(wildcard(sorted(JSON.parse(got)), step.recv)) !== JSON.stringify(sorted(step.recv))) {
         return `step ${index}: expected ${JSON.stringify(step.recv)}, got ${got}`;
       }
     }
@@ -223,4 +223,12 @@ function sorted(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sorted);
   if (isRecord(value)) return Object.fromEntries(Object.keys(value).sort().map((k) => [k, sorted(value[k])]));
   return value;
+}
+
+/** A `message` of "*" in the expectation matches any message in the received error. */
+function wildcard(got: unknown, expected: unknown): unknown {
+  if (isRecord(got) && isRecord(expected) && isRecord(got.error) && isRecord(expected.error) && expected.error.message === "*") {
+    return sorted({ ...got, error: { ...got.error, message: "*" } });
+  }
+  return got;
 }

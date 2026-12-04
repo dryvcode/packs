@@ -1,0 +1,25 @@
+version: dryv/v1alpha1
+sources:
+  authoring:
+    main: { type: ir, path: dryv.ir.yaml }
+  packs:
+    local: { path: packs }
+destinations:
+  server: { path: server }
+  client: { path: ts-client }
+authoring:
+  source: { $ref: "#/sources/authoring/main" }
+packs:
+  rust-server:
+    source: { $ref: "#/sources/packs/local", path: unit/backend/rust-jsonrpc-server }
+    destination: { $ref: "#/destinations/server" }
+    inputs:
+      crate_name: fixture_daemon
+      runtime_dependency: '{ path = "../runtime/rust" }'
+  ts-client:
+    source: { $ref: "#/sources/packs/local", path: unit/clients/ts-jsonrpc-client }
+    destination: { $ref: "#/destinations/client" }
+    inputs:
+      package_name: "@fixture/rpc-client"
+      package_private: true
+      client_class: DaemonClient
