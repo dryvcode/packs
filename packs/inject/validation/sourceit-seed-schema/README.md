@@ -38,3 +38,9 @@ python3 /path/to/local/packs/packs/inject/validation/sourceit-seed-schema/genera
 ```
 
 The bundle contains `sourceit.yml`, the generated schemas, the consumer's glossary and its preparation recipes. Use it in a clean SourceIt project workspace and provide reference CSVs there when the target schema has code links.
+
+## Local PostgreSQL import
+
+Pass `--postgres` to `generate-bundle.py` to include a PostgreSQL snapshot of the exchange application from the sibling snapshot pack. A consumer can declare `local_import` in its `project.json` with `database` and `table`. The import path requires a dedicated application with one seedable table and a natural key.
+
+Run `import-bundle.py PROJECT --bundle BUNDLE --csv CSV [CSV ...]`. It uses a local `psql` connection on loopback port 5432 as the local `postgres` role. It checks the CSV headers against the bundle, validates rows using PostgreSQL constraints, and upserts against the natural key. Duplicate incoming keys fail the batch. The default rolls back the entire transaction. Use `--apply` only for a deliberate local import. Generate a new bundle when the authored contract changes and reconcile an existing exchange table before loading incompatible changes.

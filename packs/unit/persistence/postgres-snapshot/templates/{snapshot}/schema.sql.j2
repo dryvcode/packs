@@ -238,30 +238,7 @@
 {%- set needs.extensions = needs.extensions + [extension] -%}
 {%- endfor -%}
 {#- Search tools the platform relies on: trigram similarity and accent folding. -#}
-{%- for extension in ['pg_trgm', 'unaccent'] -%}
-{%- if extension not in needs.extensions -%}{%- set needs.extensions = needs.extensions + [extension] -%}{%- endif -%}
-{%- endfor -%}
-{%- for schema in schemas -%}
-{%- for field in schema.fields -%}
-{%- if field.value.is.geometry and 'postgis' not in needs.extensions -%}{%- set needs.extensions = needs.extensions + ['postgis'] -%}{%- endif -%}
-{%- endfor -%}
-{%- for view in schema.views -%}
-{%- if view.namespace not in placement.names -%}{%- set placement.names = placement.names + [view.namespace] -%}{%- endif -%}
-{%- endfor -%}
-{%- endfor -%}
-{%- set own = placement.names -%}
-{%- for schema in schemas %}{% if schema.facets.storage is not none %}{% for constraint in schema.facets.storage.constraints %}{% if constraint.kind == 'no-overlap' and 'btree_gist' not in needs.extensions %}{% set needs.extensions = needs.extensions + ['btree_gist'] %}{% endif %}{% endfor %}{% endif %}{% endfor %}
-{% for extension in needs.extensions %}
-CREATE EXTENSION IF NOT EXISTS "{{ extension }}";
-{% endfor %}
-{% for ns in own %}
-CREATE SCHEMA "{{ ns }}";
-{% endfor %}
-{%- for ns in own %}
-{%- for schema in schemas %}{% if namespace_of(schema) == ns %}
-{%- set storage = schema.facets.storage %}
-
-CREATE TABLE "{{ ns }}"."{{ table_of(schema) }}" (
+{%- macro table_definitions(schema) -%}
 {%- for field in schema.fields %}{% if field.related is none and field.value is not none and not field.value.is.unknown %}
     "{{ field.name.snake }}" {{ sql_type(schema, field) }}{% if not field.optional and not field.nullable %} NOT NULL{% endif %}{% if field.generated is not none %} GENERATED ALWAYS AS ({{ spatial_function(field.generated.function) }}("{{ field.generated.field.snake }}")) STORED{% elif field.default is not none and field.default.kind == 'value' %} DEFAULT {{ sql_literal(field.default.value) }}{% endif %},
 {%- endif %}{% endfor %}
@@ -289,7 +266,38 @@ CREATE TABLE "{{ ns }}"."{{ table_of(schema) }}" (
     CONSTRAINT "chk_{{ table_of(schema) }}_{{ field.name.snake }}_fmt{{ loop.index }}" CHECK ("{{ field.name.snake }}" ~ '{{ expression | replace("'", "''") }}'),
 {%- endfor %}{% endif %}
 {%- endif %}{% endfor %}
+{%- endmacro -%}
+{%- for extension in ['pg_trgm', 'unaccent'] -%}
+{%- if extension not in needs.extensions -%}{%- set needs.extensions = needs.extensions + [extension] -%}{%- endif -%}
+{%- endfor -%}
+{%- for schema in schemas -%}
+{%- for field in schema.fields -%}
+{%- if field.value.is.geometry and 'postgis' not in needs.extensions -%}{%- set needs.extensions = needs.extensions + ['postgis'] -%}{%- endif -%}
+{%- endfor -%}
+{%- for view in schema.views -%}
+{%- if view.namespace not in placement.names -%}{%- set placement.names = placement.names + [view.namespace] -%}{%- endif -%}
+{%- endfor -%}
+{%- endfor -%}
+{%- set own = placement.names -%}
+{%- for schema in schemas %}{% if schema.facets.storage is not none %}{% for constraint in schema.facets.storage.constraints %}{% if constraint.kind == 'no-overlap' and 'btree_gist' not in needs.extensions %}{% set needs.extensions = needs.extensions + ['btree_gist'] %}{% endif %}{% endfor %}{% endif %}{% endfor %}
+{% for extension in needs.extensions %}
+CREATE EXTENSION IF NOT EXISTS "{{ extension }}";
+{% endfor %}
+{% for ns in own %}
+CREATE SCHEMA "{{ ns }}";
+{% endfor %}
+{%- for ns in own %}
+{%- for schema in schemas %}{% if namespace_of(schema) == ns %}
+{%- set storage = schema.facets.storage %}
+
+CREATE TABLE "{{ ns }}"."{{ table_of(schema) }}" (
+
+{%- if storage.primary_key -%}
+{{ table_definitions(schema) }}
     PRIMARY KEY ({% for key in storage.primary_key %}"{{ key.snake }}"{% if not loop.last %}, {% endif %}{% endfor %})
+{%- else -%}
+{{ table_definitions(schema) | trim(',') }}
+{%- endif %}
 ){% if storage.partitioning is not none %} PARTITION BY {{ storage.partitioning.strategy | upper }} ({% for key in storage.partitioning.keys %}"{{ key.snake }}"{% if not loop.last %}, {% endif %}{% endfor %}){% endif %};
 {%- if storage.partitioning is not none %}
 {%- for part in storage.partitioning.partitions %}

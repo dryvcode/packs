@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 PACK = Path(__file__).resolve().parent
 
 
-def generate(project: Path, dryv: Path, output: Path) -> None:
+def generate(project: Path, dryv: Path, output: Path, postgres: bool) -> None:
     if output.exists():
         raise FileExistsError(f"Choose a new bundle directory: {output}")
     inputs = project / "dryv/sourceit"
@@ -72,6 +72,16 @@ def generate(project: Path, dryv: Path, output: Path) -> None:
                 },
             },
         }
+        if postgres:
+            snapshot = PACK.parents[2] / "unit/persistence/postgres-snapshot"
+            shutil.copytree(snapshot, root / "dryv/packs/postgres-snapshot")
+            config["destinations"]["postgres"] = {"path": "output/postgres"}
+            config["packs"]["postgres-snapshot"] = {
+                "source": {"$ref": "#/sources/packs/local", "path": "postgres-snapshot"},
+                "store": {"$ref": "#/stores/main"},
+                "destination": {"$ref": "#/destinations/postgres"},
+            }
+            config["applications"]["exchange"]["packs"].append({"$ref": "#/packs/postgres-snapshot"})
         (root / "dryv.yaml").write_text(json.dumps(config, indent=2))
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
         subprocess.run(["git", "add", "."], cwd=root, check=True)
@@ -92,5 +102,8 @@ if __name__ == "__main__":
     parser.add_argument("project", type=Path)
     parser.add_argument("--dryv", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument(
+        "--postgres", action="store_true", help="include the exchange application's PostgreSQL snapshot"
+    )
     args = parser.parse_args()
-    generate(args.project.resolve(), args.dryv.resolve(), args.output.resolve())
+    generate(args.project.resolve(), args.dryv.resolve(), args.output.resolve(), args.postgres)
