@@ -137,6 +137,8 @@ Track this work in [.docs/tasks/pack-modernization/](.docs/tasks/pack-modernizat
 
 ## License
 
+The Dryv packs are created and maintained by [Alidantech Org](https://alidantech.org).
+
 - Repository, pack definitions, tooling and tests: [Apache License 2.0](LICENSE).
 - Code-emitting template material under `packs/*/*/*/templates/`: [0BSD](LICENSE-0BSD).
 
