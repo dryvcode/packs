@@ -158,6 +158,15 @@ async function main(): Promise<number> {
     }
 
     console.log(`\n▶ ${pack}`);
+
+    // A migration pack generates no project files, so its checks run without a fixture.
+    const manifest = Bun.YAML.parse(readFileSync(join(PACKS, pack, "dryv.pack.yaml"), "utf8"));
+    if ((manifest as { migrations?: object }).migrations !== undefined) {
+      if (run(["bash", checks], REPO) === 0) console.log(`✓ ${pack}`);
+      else failures.push(pack);
+      continue;
+    }
+
     let project: string;
 
     try {

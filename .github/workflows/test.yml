@@ -34,6 +34,7 @@ jobs:
       DRYV_API_URL: http://127.0.0.1:8750
       DRYV_API_KEY: dryv_key_development.local
       DRYV_CLI: bun .dryv-source/source/apps/cli/bin/dryv.ts
+      DRYV_SOURCE: .dryv-source
     steps:
       - uses: actions/checkout@v4
       - name: Checkout matching Dryv source
