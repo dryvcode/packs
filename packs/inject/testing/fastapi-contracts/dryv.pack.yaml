@@ -11,6 +11,7 @@ info:
   languages: [python]
   frameworks: [fastapi, pydantic]
 inputs:
+  api_title: { type: string, default: application }
   routes_module: { type: string }
 plugins:
   - name: jinja

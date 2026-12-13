@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 
-import { configureApi, createUser, getUser, listUsers, requestBlob, UserStatus } from "./out/src/index.ts";
+import { configureApi, createUser, getUser, listUsers, requestBinary, requestBlob, UserStatus } from "./out/src/index.ts";
 import { listUsers as listUsersBySubpath } from "@fixture/api-client/operations/core/list-users";
 import type { UserProfile } from "@fixture/api-client/models/user-profile";
 import { requestBlob as requestBlobBySubpath } from "@fixture/api-client/transport";
@@ -103,4 +103,19 @@ test("binary-download helpers resolve through the source wildcard", async () => 
   serve(200, { id: "u2" });
   expect(requestBlobBySubpath).toBe(requestBlob);
   expect((await listUsersBySubpath()).ok).toBe(true);
+});
+
+test("binary streaming preserves the unread response and redirect policy", async () => {
+  const response = new Response("bytes");
+  configureApi({
+    baseUrl: "https://api.example.test",
+    redirect: "manual",
+    fetch: async (_input, init) => {
+      expect(init?.redirect).toBe("manual");
+      return response;
+    },
+  });
+  const result = await requestBinary("/download");
+  expect(result.ok && result.data).toBe(response);
+  expect(response.bodyUsed).toBe(false);
 });
