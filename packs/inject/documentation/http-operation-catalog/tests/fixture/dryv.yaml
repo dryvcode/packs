@@ -1,0 +1,22 @@
+version: dryv/v1alpha1
+sources:
+  authoring:
+    main:
+      type: ir
+      path: dryv.ir.yaml
+  packs:
+    local:
+      path: packs
+destinations:
+  catalog:
+    path: generated/catalog
+authoring:
+  source:
+    $ref: "#/sources/authoring/main"
+packs:
+  catalog:
+    source:
+      $ref: "#/sources/packs/local"
+      path: inject/documentation/http-operation-catalog
+    destination:
+      $ref: "#/destinations/catalog"
