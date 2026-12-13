@@ -21,6 +21,7 @@ plugins:
     extensions: [.j2]
 
 inputs:
+  camel_case_fields: { type: boolean, default: false }
   package_name: { type: string, default: daemon-rpc-client }
   package_private: { type: boolean, default: false }
   client_class: { type: string, default: RpcApiClient }

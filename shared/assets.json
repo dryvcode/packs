@@ -320,5 +320,10 @@
     "packs/unit/backend/rust-jsonrpc-server/templates/src/models/{model}/$(name).rs.j2",
     "packs/unit/clients/rust-jsonrpc-client/templates/src/models/{model}/$(name).rs.j2",
     "packs/unit/backend/axum-backend/templates/src/models/{model}/$(name).rs.j2"
+  ],
+  "templates/python/group-test-package.py.j2": [
+    "packs/inject/testing/fastapi-contracts/templates/{spec-group-package}/__init__.py.j2",
+    "packs/inject/testing/fastapi-contracts/templates/{spec-models-package}/__init__.py.j2",
+    "packs/inject/testing/fastapi-contracts/templates/{spec-routes-package}/__init__.py.j2"
   ]
 }

@@ -21,6 +21,8 @@ plugins:
     extensions: [.j2]
 
 inputs:
+  extra_export: { type: string, default: "" }
+  camel_case_fields: { type: boolean, default: false }
   zod_validation: { type: boolean, default: false }
   package_name: { type: string, default: admin-console-api }
   package_private: { type: boolean, default: false }

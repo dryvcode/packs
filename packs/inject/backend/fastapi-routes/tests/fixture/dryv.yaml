@@ -1,0 +1,38 @@
+version: dryv/v1alpha1
+sources:
+  authoring:
+    main:
+      type: ir
+      path: dryv.ir.yaml
+  packs:
+    local:
+      path: packs
+destinations:
+  schemas:
+    path: out/schemas
+    imports:
+      path: out
+      prefix: sample/
+  routes:
+    path: out/routes
+  tests-api:
+    path: out/tests
+  tests-schemas-root:
+    path: out/tests/schemas
+  tests-schemas:
+    path: out/tests/schemas/api
+  tests-routes:
+    path: out/tests/routes
+authoring:
+  source:
+    $ref: '#/sources/authoring/main'
+packs:
+  api:
+    source:
+      $ref: '#/sources/packs/local'
+      path: inject/backend/fastapi-routes
+    destination:
+      $ref: '#/destinations/schemas'
+    destinations:
+      routes:
+        $ref: '#/destinations/routes'

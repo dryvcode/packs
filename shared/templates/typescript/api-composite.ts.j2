@@ -24,6 +24,6 @@ import type { GeoJson } from "{{ pack.inputs.package_name }}/geo-json";
 /** {{ property.composite.description or property.composite.name.title }} */
 export interface {{ file.symbol }} {
 {%- for field in property.composite.fields %}
-  {{ field.name.raw }}{% if field.optional %}?{% endif %}: {{ ts_type(field.value) }}{% if field.array is not none %}[]{% endif %}{% if field.nullable %} | null{% endif %};
+  {{ field.name.camel if pack.inputs.camel_case_fields | default(false) else field.name.raw }}{% if field.optional %}?{% endif %}: {{ ts_type(field.value) }}{% if field.array is not none %}[]{% endif %}{% if field.nullable %} | null{% endif %};
 {%- endfor %}
 }
